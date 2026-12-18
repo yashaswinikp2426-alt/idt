@@ -1,11 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import LandingPage from './components/LandingPage';
+import AppShell from './components/AppShell';
+import HomeDashboard from './components/HomeDashboard';
 import LoginScreen from './components/LoginScreen';
-import TopNav from './components/TopNav';
 import ExecutiveDashboard from './components/ExecutiveDashboard';
 import LiveCorridorOperations from './components/LiveCorridorOperations';
 import RoiCalculator from './components/RoiCalculator';
 import FaultDispatch from './components/FaultDispatch';
+import LabGuide from './components/LabGuide';
 import {
   CORRIDOR_POLES,
   HOLD_DURATION_MS,
@@ -23,13 +24,18 @@ function formatTimeNow() {
 }
 
 export default function App() {
-  // Flow: Stage 1: Landing -> Stage 2: Login -> Stage 3: Dashboard -> Stage 4: Operations / ROI / Faults
-  const [showLanding, setShowLanding] = useState(true);
-  const [operator, setOperator] = useState(null);
-  const [activeTab, setActiveTab] = useState('dashboard');
+  const [operator, setOperator] = useState({
+    operatorId: 'VTU-JURY-158',
+    role: 'External Lab Jury',
+    badge: 'VTU 1BIDTL158',
+    isDemo: true,
+  });
+  const [showLoginModal, setShowLoginModal] = useState(false);
+  const [activeTab, setActiveTab] = useState('home');
 
-  // Shared Corridor Simulation State
-  const [lux, setLux] = useState(25); // Start at Dusk 6:30 PM (25 Lux) so Eco-Dim cones shine right away
+  // Shared Corridor Simulation State (start in Daylight 742 ADC / ~520 Lux matching mockup)
+  const [lux, setLux] = useState(520);
+  const [adcValue, setAdcValue] = useState(742);
   const [motionExpires, setMotionExpires] = useState({});
   const [manualOverrides, setManualOverrides] = useState({});
   const [tickets, setTickets] = useState(INITIAL_FAULT_TICKETS);
@@ -39,7 +45,17 @@ export default function App() {
     {
       id: 'init-1',
       time: formatTimeNow(),
-      message: 'CORRIDOR READY • A0=25 Lux (1.16V) | D3=30% Eco-Dim Standby',
+      message: 'Relay switched OFF (ADC: 742)',
+    },
+    {
+      id: 'init-2',
+      time: formatTimeNow(),
+      message: 'Sensor reading: 760 (Day)',
+    },
+    {
+      id: 'init-3',
+      time: formatTimeNow(),
+      message: 'System started successfully',
     },
   ]);
 
@@ -52,7 +68,6 @@ export default function App() {
     ]);
   }, []);
 
-  // 100ms precision ticker for 5.0-second anti-flicker countdown timers
   useEffect(() => {
     const hasActiveHold = Object.values(motionExpires).some((exp) => exp > Date.now());
     if (!hasActiveHold && !activeTraffic) return;
@@ -63,7 +78,6 @@ export default function App() {
     return () => clearInterval(timer);
   }, [motionExpires, activeTraffic]);
 
-  // Derived faulted pole set & live online count
   const faultedPoleIds = useMemo(() => {
     const ids = new Set();
     tickets.forEach((t) => {
@@ -81,30 +95,26 @@ export default function App() {
 
   const onlineCount = CORRIDOR_POLES.length - faultedPoleIds.size;
 
-  const handleLogin = (op) => {
-    setOperator(op);
-    setActiveTab('dashboard');
-    appendLog(`AUTH OK • ${op.operatorId} (${op.role}) connected to KRP Corridor.`);
-  };
-
-  const handleLogout = () => {
-    if (trafficAnimRef.current) {
-      cancelAnimationFrame(trafficAnimRef.current);
-      trafficAnimRef.current = null;
-    }
-    setActiveTraffic(null);
-    setOperator(null);
-    setShowLanding(true);
-    setActiveTab('dashboard');
-  };
-
   const handleChangeLux = (nextLux) => {
     setLux(nextLux);
-    const { voltage, isDark } = computeLdrTelemetry(nextLux);
+    const { adc, isDark } = computeLdrTelemetry(nextLux);
+    setAdcValue(adc);
     appendLog(
-      `[A0 LDR] Ambient=${nextLux} Lux (${voltage.toFixed(2)}V) -> ${
-        isDark ? 'DARKNESS ARMED (<=40 Lux)' : 'DAYLIGHT LOCKOUT (>40 Lux, D3=0%)'
-      }`
+      `Sensor reading: ${nextLux} Lux (ADC: ${adc}) -> Relay ${isDark ? 'ON' : 'OFF'}`
+    );
+  };
+
+  const handleChangeAdc = (nextAdc) => {
+    const clamped = Math.max(0, Math.min(1023, nextAdc));
+    setAdcValue(clamped);
+    // Map ADC (<400 dark <=40 Lux, >=400 daylight >40 Lux) smoothly
+    const mappedLux =
+      clamped < 400
+        ? Math.round((clamped / 400) * 38)
+        : Math.round(45 + ((clamped - 400) / 623) * 955);
+    setLux(mappedLux);
+    appendLog(
+      `Relay switched ${clamped < 400 ? 'ON' : 'OFF'} (ADC: ${clamped})`
     );
   };
 
@@ -116,10 +126,8 @@ export default function App() {
       const pole = CORRIDOR_POLES.find((p) => p.id === poleId);
       const isDark = lux <= 40;
       appendLog(
-        `[${pole?.arduinoNode || poleId}] D2 PIR HIGH (0.2s) -> ${
-          isDark
-            ? 'D3 PWM=255 (100% Full Beam) | 5.0s Hold Armed'
-            : 'Daylight Lockout (>40 Lux) holds D3=0%'
+        `[${pole?.arduinoNode || poleId}] PIR Motion -> ${
+          isDark ? '100% Full Beam (5s Hold)' : 'Daylight Lockout (>40 Lux)'
         }`
       );
     },
@@ -136,9 +144,7 @@ export default function App() {
     const triggeredSet = new Set();
 
     appendLog(
-      `[TRAFFIC SIM] ${
-        type === 'car' ? 'Car Pass (60 km/h)' : 'Pedestrian Walk'
-      } initiated across KRP-01..KRP-06`
+      `Traffic Sim: ${type === 'car' ? 'Car Pass' : 'Pedestrian'} across KRP-01..06`
     );
 
     const step = (frameNow) => {
@@ -146,7 +152,6 @@ export default function App() {
       const progress = Math.min(1, elapsed / durationMs);
       setActiveTraffic({ type, progress });
 
-      // Trigger each pole's PIR sensor sequentially as the entity enters its zone
       CORRIDOR_POLES.forEach((pole, idx) => {
         const polePos = (idx + 0.5) / CORRIDOR_POLES.length;
         if (progress >= polePos - 0.04 && !triggeredSet.has(pole.id)) {
@@ -169,13 +174,13 @@ export default function App() {
 
   const handleSetManualOverride = (poleId, mode) => {
     setManualOverrides((prev) => ({ ...prev, [poleId]: mode }));
-    appendLog(`[OVERRIDE] ${poleId} mode set to ${mode}`);
+    appendLog(`[OVERRIDE] ${poleId} set to ${mode}`);
   };
 
   const handleResetAllOverrides = () => {
     setManualOverrides({});
     setMotionExpires({});
-    appendLog('[CORRIDOR] All poles reset to Automatic Dual LDR + PIR mode.');
+    appendLog('All poles reset to Automatic LDR + PIR mode.');
   };
 
   const handleCreateTicket = ({ poleId, type, priority, assignedTo, notes }) => {
@@ -191,7 +196,7 @@ export default function App() {
       notes,
     };
     setTickets((prev) => [newTicket, ...prev]);
-    appendLog(`[FAULT] ${newId} logged on ${poleId}: ${type} (${priority})`);
+    appendLog(`[FAULT] ${newId} logged on ${poleId}: ${type}`);
   };
 
   const handleTogglePoleFault = (poleId) => {
@@ -203,14 +208,14 @@ export default function App() {
             : t
         )
       );
-      appendLog(`[FAULT CLEARED] ${poleId} restored to online nominal state.`);
+      appendLog(`[FAULT CLEARED] ${poleId} restored online.`);
     } else {
       handleCreateTicket({
         poleId,
         type: 'LED Driver Failure',
         priority: 'Critical',
         assignedTo: 'R. Venkatesh (BESCOM K.R. Puram)',
-        notes: `Manual fault injection from Live Operations inspector on ${poleId}.`,
+        notes: `Manual fault injection on ${poleId}.`,
       });
     }
   };
@@ -219,92 +224,96 @@ export default function App() {
     setTickets((prev) =>
       prev.map((t) => (t.id === ticketId ? { ...t, status: 'Dispatched' } : t))
     );
-    appendLog(`[DISPATCH] Crew dispatched for ticket ${ticketId}.`);
+    appendLog(`Crew dispatched for ticket ${ticketId}.`);
   };
 
   const handleResolveTicket = (ticketId) => {
     setTickets((prev) =>
       prev.map((t) => (t.id === ticketId ? { ...t, status: 'Resolved' } : t))
     );
-    appendLog(`[RESOLVED] Ticket ${ticketId} marked resolved; pole back online.`);
+    appendLog(`Ticket ${ticketId} marked resolved.`);
   };
 
-  // Stage 1 Gate: Public Landing Showcase
-  if (!operator && showLanding) {
-    return <LandingPage onLaunchCommandCenter={() => setShowLanding(false)} />;
-  }
-
-  // Stage 2 Gate: Operator Login Page
-  if (!operator) {
+  if (showLoginModal) {
     return (
       <LoginScreen
-        onLogin={handleLogin}
-        onBackToLanding={() => setShowLanding(true)}
+        onLogin={(op) => {
+          setOperator(op);
+          setShowLoginModal(false);
+          appendLog(`Switched operator to ${op.operatorId} (${op.role})`);
+        }}
+        onBackToLanding={() => setShowLoginModal(false)}
       />
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#060913] bg-grid-obsidian text-slate-100 flex flex-col">
-      <TopNav
-        activeTab={activeTab}
-        onSelectTab={setActiveTab}
-        operator={operator}
-        onLogout={handleLogout}
-        onlineCount={onlineCount}
-        openFaultCount={openFaultCount}
-      />
+    <AppShell
+      activeTab={activeTab}
+      onSelectTab={setActiveTab}
+      operator={operator}
+      onOpenLogin={() => setShowLoginModal(true)}
+      openFaultCount={openFaultCount}
+    >
+      {activeTab === 'home' && (
+        <HomeDashboard
+          adcValue={adcValue}
+          onChangeAdc={handleChangeAdc}
+          onlineCount={onlineCount}
+          openFaultCount={openFaultCount}
+          telemetryLogs={telemetryLogs}
+          onNavigate={setActiveTab}
+          usbConnected={false}
+        />
+      )}
 
-      <main className="flex-1 mx-auto w-full max-w-[1440px] px-4 sm:px-6 py-6 sm:py-8">
-        {activeTab === 'dashboard' && (
-          <ExecutiveDashboard
-            onlineCount={onlineCount}
-            openFaultCount={openFaultCount}
-            onLaunchOperations={() => setActiveTab('operations')}
-            onOpenFaults={() => setActiveTab('faults')}
-          />
-        )}
+      {activeTab !== 'home' && (
+        <div className="rounded-2xl bg-[#060913] text-slate-100 p-5 sm:p-7 shadow-lg border border-slate-800/80">
+          {activeTab === 'overview' && (
+            <ExecutiveDashboard
+              onlineCount={onlineCount}
+              openFaultCount={openFaultCount}
+              onLaunchOperations={() => setActiveTab('hardware')}
+              onOpenFaults={() => setActiveTab('logs')}
+            />
+          )}
 
-        {activeTab === 'operations' && (
-          <LiveCorridorOperations
-            lux={lux}
-            onChangeLux={handleChangeLux}
-            motionExpires={motionExpires}
-            manualOverrides={manualOverrides}
-            onSetManualOverride={handleSetManualOverride}
-            onResetAllOverrides={handleResetAllOverrides}
-            onTriggerPolePir={handleTriggerPolePir}
-            onSimulateTraffic={handleSimulateTraffic}
-            activeTraffic={activeTraffic}
-            faultedPoleIds={faultedPoleIds}
-            onTogglePoleFault={handleTogglePoleFault}
-            telemetryLogs={telemetryLogs}
-            now={now}
-          />
-        )}
+          {activeTab === 'hardware' && (
+            <LiveCorridorOperations
+              lux={lux}
+              onChangeLux={handleChangeLux}
+              motionExpires={motionExpires}
+              manualOverrides={manualOverrides}
+              onSetManualOverride={handleSetManualOverride}
+              onResetAllOverrides={handleResetAllOverrides}
+              onTriggerPolePir={handleTriggerPolePir}
+              onSimulateTraffic={handleSimulateTraffic}
+              activeTraffic={activeTraffic}
+              faultedPoleIds={faultedPoleIds}
+              onTogglePoleFault={handleTogglePoleFault}
+              telemetryLogs={telemetryLogs}
+              now={now}
+            />
+          )}
 
-        {activeTab === 'roi' && <RoiCalculator />}
+          {(activeTab === 'design' || activeTab === 'testing') && (
+            <LabGuide onGoToOperations={() => setActiveTab('hardware')} />
+          )}
 
-        {activeTab === 'faults' && (
-          <FaultDispatch
-            tickets={tickets}
-            faultedPoleIds={faultedPoleIds}
-            onlineCount={onlineCount}
-            onCreateTicket={handleCreateTicket}
-            onDispatchTicket={handleDispatchTicket}
-            onResolveTicket={handleResolveTicket}
-          />
-        )}
-      </main>
+          {activeTab === 'logs' && (
+            <FaultDispatch
+              tickets={tickets}
+              faultedPoleIds={faultedPoleIds}
+              onlineCount={onlineCount}
+              onCreateTicket={handleCreateTicket}
+              onDispatchTicket={handleDispatchTicket}
+              onResolveTicket={handleResolveTicket}
+            />
+          )}
 
-      <footer className="border-t border-slate-800/80 bg-[#050811] py-4 px-4 sm:px-6">
-        <div className="mx-auto max-w-[1440px] flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 font-mono">
-          <span>
-            LUMINA GRID OS • VTU Innovation &amp; Design Thinking Lab (1BIDTL158)
-          </span>
-          <span>S.E.A. College of Engineering &amp; Technology, Bengaluru</span>
+          {activeTab === 'smartcity' && <RoiCalculator />}
         </div>
-      </footer>
-    </div>
+      )}
+    </AppShell>
   );
 }

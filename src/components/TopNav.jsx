@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   AlertTriangle,
+  BookOpen,
   Calculator,
   LayoutDashboard,
   LogOut,
@@ -12,6 +13,7 @@ import {
 const NAV_TABS = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { id: 'operations', label: 'Live Operations', icon: Radio },
+  { id: 'lab', label: 'How It Works & Lab', icon: BookOpen },
   { id: 'roi', label: 'ROI Calculator', icon: Calculator },
   { id: 'faults', label: 'Fault Dispatch', icon: AlertTriangle },
 ];
