@@ -95,6 +95,8 @@ export default function DesignThinkingModule() {
                 type="button"
                 onClick={() => setActiveStage(st.id)}
                 className={`rounded-xl border p-3 text-left transition-all ${
+                  st.id === 5 ? 'col-span-2 sm:col-span-1' : ''
+                } ${
                   active
                     ? 'border-blue-400 bg-[#1D63ED] text-white shadow-[0_8px_20px_-6px_rgba(29,99,237,0.65)]'
                     : 'border-white/10 bg-[#061026] text-slate-300 hover:text-white hover:border-white/25'

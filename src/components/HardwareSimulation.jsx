@@ -335,18 +335,18 @@ export default function HardwareSimulation() {
               aria-label="Simulated LDR Brightness ADC"
               className="w-full lumina-slider"
             />
-            <div className="mt-2 flex items-center justify-between text-[11px] font-mono text-slate-500 dark:text-slate-400 tabular-nums">
-              <span>0 (Pitch Dark)</span>
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[10px] sm:text-[11px] font-mono text-slate-500 dark:text-slate-400 tabular-nums">
+              <span>0 (Dark)</span>
               <span className="text-emerald-600 dark:text-emerald-300 font-semibold">
                 &lt;{settings.nightThreshold} ON
               </span>
-              <span>
+              <span className="hidden sm:inline">
                 {settings.nightThreshold}–{settings.dayThreshold} Retain
               </span>
               <span className="text-blue-600 dark:text-sky-300 font-semibold">
                 &gt;{settings.dayThreshold} OFF
               </span>
-              <span>1023 (Bright Sun)</span>
+              <span>1023 (Sun)</span>
             </div>
           </div>
 
@@ -425,7 +425,7 @@ export default function HardwareSimulation() {
             <label htmlFor="manual-adc" className="block text-xs font-medium text-slate-600 dark:text-slate-300">
               Manual Scenario Testing (Enter ADC 0–1023)
             </label>
-            <div className="flex gap-2">
+            <div className="flex flex-col sm:flex-row gap-2">
               <input
                 id="manual-adc"
                 type="number"
@@ -433,11 +433,11 @@ export default function HardwareSimulation() {
                 max={1023}
                 value={manualAdcInput}
                 onChange={(e) => setManualAdcInput(e.target.value)}
-                className="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3.5 py-2 text-sm font-mono focus:border-blue-500 focus:outline-none"
+                className="min-h-[44px] flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3.5 py-2 text-sm font-mono focus:border-blue-500 focus:outline-none"
               />
               <button
                 type="submit"
-                className="rounded-xl bg-[#1D63ED] hover:bg-blue-500 text-white font-semibold px-4 py-2 text-xs whitespace-nowrap"
+                className="min-h-[44px] rounded-xl bg-[#1D63ED] hover:bg-blue-500 text-white font-semibold px-4 py-2 text-xs whitespace-nowrap"
               >
                 Apply Scenario
               </button>

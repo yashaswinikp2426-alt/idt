@@ -182,8 +182,8 @@ export default function DataLogsModule() {
       )}
 
       {/* Tabs + Filters */}
-      <div className="surface-card rounded-2xl p-5 space-y-4">
-        <div className="flex flex-wrap gap-1.5 border-b border-slate-200 dark:border-slate-800/80 pb-4">
+      <div className="surface-card rounded-2xl p-4 sm:p-5 space-y-4">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-3 border-b border-slate-200 dark:border-slate-800/80">
           {LOG_TABS.map((tab) => (
             <button
               key={tab.id}
@@ -193,7 +193,7 @@ export default function DataLogsModule() {
                 setStatusFilter('ALL');
                 setConfirmClear(false);
               }}
-              className={`rounded-xl px-3.5 py-2 text-xs font-medium whitespace-nowrap transition-colors border ${
+              className={`min-h-[40px] rounded-xl px-3.5 py-2 text-xs font-medium whitespace-nowrap shrink-0 transition-colors border ${
                 activeTab === tab.id
                   ? 'bg-[#1D63ED] text-white border-[#1D63ED]'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border-transparent hover:bg-slate-100 dark:hover:bg-slate-900'
@@ -213,7 +213,7 @@ export default function DataLogsModule() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search ID, summary, notes..."
-              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 pl-8 pr-3 py-2 text-xs text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
+              className="min-h-[42px] w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 pl-8 pr-3 py-2 text-xs text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
             />
           </div>
 
@@ -222,7 +222,7 @@ export default function DataLogsModule() {
             value={dateFrom}
             onChange={(e) => setDateFrom(e.target.value)}
             aria-label="Filter from date"
-            className="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs font-mono text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
+            className="min-h-[42px] rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs font-mono text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
           />
 
           <input
@@ -230,14 +230,14 @@ export default function DataLogsModule() {
             value={dateTo}
             onChange={(e) => setDateTo(e.target.value)}
             aria-label="Filter to date"
-            className="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs font-mono text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
+            className="min-h-[42px] rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs font-mono text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
           />
 
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             aria-label="Filter by status"
-            className="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs font-mono text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
+            className="min-h-[42px] rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs font-mono text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
           >
             {statusOptions.map((st) => (
               <option key={st} value={st}>
@@ -247,7 +247,7 @@ export default function DataLogsModule() {
           </select>
         </div>
 
-        {/* Data Table */}
+        {/* Data Cards (Mobile) & Table (Desktop) */}
         {!hydrated ? (
           <div className="space-y-2 py-6">
             {[1, 2, 3].map((s) => (
@@ -265,58 +265,98 @@ export default function DataLogsModule() {
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-mono">
-                  <th className="py-3 pr-3">ID</th>
-                  <th className="py-3 pr-3">Timestamp</th>
-                  <th className="py-3 pr-3">Category</th>
-                  <th className="py-3 pr-3">Status</th>
-                  <th className="py-3 pr-3">Summary</th>
-                  <th className="py-3">Details</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200 dark:divide-slate-800/70">
-                {normalizedRows.map((row) => (
-                  <tr key={row.id} className="hover:bg-slate-50 dark:hover:bg-slate-900/40">
-                    <td className="py-3 pr-3 font-mono font-semibold text-blue-600 dark:text-sky-300 whitespace-nowrap">
+          <>
+            {/* Mobile Card Feed */}
+            <div className="md:hidden space-y-2.5">
+              {normalizedRows.map((row) => (
+                <div key={row.id} className="surface-subcard rounded-2xl p-3.5 text-xs space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono font-bold text-blue-600 dark:text-sky-300">
                       {row.id}
-                    </td>
-                    <td className="py-3 pr-3 font-mono text-slate-500 dark:text-slate-400 whitespace-nowrap tabular-nums">
+                    </span>
+                    <span
+                      className={`font-mono font-semibold ${
+                        row.status === 'ON' || row.status === 'Success' || row.status === 'Resolved'
+                          ? 'text-emerald-600 dark:text-emerald-400'
+                          : row.status === 'Warning' || row.status === 'Open'
+                          ? 'text-amber-600 dark:text-amber-300'
+                          : 'text-blue-600 dark:text-sky-300'
+                      }`}
+                    >
+                      {row.status}
+                    </span>
+                  </div>
+                  <div className="font-semibold text-slate-900 dark:text-white">{row.summary}</div>
+                  <div className="text-slate-600 dark:text-slate-300">{row.detail}</div>
+                  <div className="pt-1 flex items-center justify-between gap-2 text-[11px] font-mono text-slate-500 dark:text-slate-400 tabular-nums">
+                    <span className="truncate">{row.type}</span>
+                    <span className="shrink-0">
                       {new Date(row.timestamp).toLocaleString('en-IN', {
                         day: '2-digit',
                         month: 'short',
                         hour: '2-digit',
                         minute: '2-digit',
-                        second: '2-digit',
                       })}
-                    </td>
-                    <td className="py-3 pr-3 text-slate-600 dark:text-slate-300 whitespace-nowrap">
-                      {row.type}
-                    </td>
-                    <td className="py-3 pr-3 font-mono font-semibold whitespace-nowrap">
-                      <span
-                        className={
-                          row.status === 'ON' || row.status === 'Success' || row.status === 'Resolved'
-                            ? 'text-emerald-600 dark:text-emerald-400'
-                            : row.status === 'Warning' || row.status === 'Open'
-                            ? 'text-amber-600 dark:text-amber-300'
-                            : 'text-blue-600 dark:text-sky-300'
-                        }
-                      >
-                        {row.status}
-                      </span>
-                    </td>
-                    <td className="py-3 pr-3 font-medium min-w-[180px]">{row.summary}</td>
-                    <td className="py-3 text-slate-500 dark:text-slate-400 min-w-[220px]">
-                      {row.detail}
-                    </td>
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-mono">
+                    <th className="py-3 pr-3">ID</th>
+                    <th className="py-3 pr-3">Timestamp</th>
+                    <th className="py-3 pr-3">Category</th>
+                    <th className="py-3 pr-3">Status</th>
+                    <th className="py-3 pr-3">Summary</th>
+                    <th className="py-3">Details</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-slate-200 dark:divide-slate-800/70">
+                  {normalizedRows.map((row) => (
+                    <tr key={row.id} className="hover:bg-slate-50 dark:hover:bg-slate-900/40">
+                      <td className="py-3 pr-3 font-mono font-semibold text-blue-600 dark:text-sky-300 whitespace-nowrap">
+                        {row.id}
+                      </td>
+                      <td className="py-3 pr-3 font-mono text-slate-500 dark:text-slate-400 whitespace-nowrap tabular-nums">
+                        {new Date(row.timestamp).toLocaleString('en-IN', {
+                          day: '2-digit',
+                          month: 'short',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                          second: '2-digit',
+                        })}
+                      </td>
+                      <td className="py-3 pr-3 text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                        {row.type}
+                      </td>
+                      <td className="py-3 pr-3 font-mono font-semibold whitespace-nowrap">
+                        <span
+                          className={
+                            row.status === 'ON' || row.status === 'Success' || row.status === 'Resolved'
+                              ? 'text-emerald-600 dark:text-emerald-400'
+                              : row.status === 'Warning' || row.status === 'Open'
+                              ? 'text-amber-600 dark:text-amber-300'
+                              : 'text-blue-600 dark:text-sky-300'
+                          }
+                        >
+                          {row.status}
+                        </span>
+                      </td>
+                      <td className="py-3 pr-3 font-medium min-w-[180px]">{row.summary}</td>
+                      <td className="py-3 text-slate-500 dark:text-slate-400 min-w-[220px]">
+                        {row.detail}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </div>
     </div>

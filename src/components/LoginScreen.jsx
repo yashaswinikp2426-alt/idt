@@ -69,7 +69,7 @@ export default function LoginScreen({ onLogin, onBackHome }) {
             <button
               type="button"
               onClick={onBackHome}
-              className="clay-btn-soft inline-flex items-center gap-1.5 rounded-2xl px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 whitespace-nowrap"
+              className="clay-btn-soft min-h-[42px] inline-flex items-center gap-1.5 rounded-2xl px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 whitespace-nowrap"
             >
               <ArrowLeft className="h-3.5 w-3.5 text-[#1D4ED8] dark:text-sky-400" />
               <span>Back to Home</span>
@@ -82,7 +82,7 @@ export default function LoginScreen({ onLogin, onBackHome }) {
             type="button"
             onClick={toggleTheme}
             aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-            className="clay-btn-soft inline-flex items-center gap-1.5 rounded-2xl px-3 py-2 text-xs font-semibold whitespace-nowrap"
+            className="clay-btn-soft min-h-[42px] inline-flex items-center gap-1.5 rounded-2xl px-3.5 py-2 text-xs font-semibold whitespace-nowrap"
           >
             {isDark ? (
               <>
@@ -91,7 +91,7 @@ export default function LoginScreen({ onLogin, onBackHome }) {
               </>
             ) : (
               <>
-                <Moon className="h-3.5 w-3.5 text-slate-600" />
+                <Moon className="h-3.5 w-3.5 text-slate-700" />
                 <span>Dark</span>
               </>
             )}
@@ -99,7 +99,7 @@ export default function LoginScreen({ onLogin, onBackHome }) {
         </div>
 
         {/* Simple Centered Clay Login Card */}
-        <div className="clay-card rounded-[28px] p-6 sm:p-8 space-y-6">
+        <div className="clay-card rounded-[28px] p-5 sm:p-8 space-y-5 sm:space-y-6">
           <div className="text-center space-y-2">
             <div className="flex justify-center pb-1">
               <BrandLogo size="lg" variant="icon" />
@@ -119,7 +119,7 @@ export default function LoginScreen({ onLogin, onBackHome }) {
           <button
             type="button"
             onClick={handleDirectDashboard}
-            className="clay-btn-primary w-full flex items-center justify-center gap-2 rounded-2xl py-3 px-4 text-sm font-semibold"
+            className="clay-btn-primary min-h-[48px] w-full flex items-center justify-center gap-2 rounded-2xl py-3 px-4 text-sm font-semibold"
           >
             <LayoutDashboard className="h-4 w-4" />
             <span>Direct Dashboard</span>
@@ -149,7 +149,7 @@ export default function LoginScreen({ onLogin, onBackHome }) {
                   setError('');
                 }}
                 placeholder="VTU-DEMO-158"
-                className="clay-well w-full rounded-2xl px-4 py-2.5 text-sm font-mono text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+                className="clay-well min-h-[44px] w-full rounded-2xl px-4 py-2.5 text-sm font-mono text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
               />
             </div>
 
@@ -170,13 +170,13 @@ export default function LoginScreen({ onLogin, onBackHome }) {
                     setError('');
                   }}
                   placeholder="Enter password"
-                  className="clay-well w-full rounded-2xl px-4 py-2.5 pr-11 text-sm font-mono text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+                  className="clay-well min-h-[44px] w-full rounded-2xl px-4 py-2.5 pr-12 text-sm font-mono text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-800 dark:hover:text-white"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 min-h-[38px] min-w-[38px] flex items-center justify-center text-slate-500 hover:text-slate-800 dark:hover:text-white"
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
@@ -191,7 +191,7 @@ export default function LoginScreen({ onLogin, onBackHome }) {
 
             <button
               type="submit"
-              className="clay-btn-soft w-full flex items-center justify-center gap-2 rounded-2xl py-3 px-4 text-sm font-semibold text-slate-800 dark:text-white"
+              className="clay-btn-soft min-h-[46px] w-full flex items-center justify-center gap-2 rounded-2xl py-3 px-4 text-sm font-semibold text-slate-800 dark:text-white"
             >
               <span>Sign In</span>
               <ArrowRight className="h-4 w-4 text-[#1D4ED8] dark:text-sky-400" />

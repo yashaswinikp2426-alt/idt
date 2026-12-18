@@ -96,15 +96,15 @@ export default function LandingPage() {
         isDark ? 'bg-[#070E1D] text-slate-100' : 'bg-[#EDF2F8] text-slate-900'
       }`}
     >
-      {/* CLEAN 3-ZONE SAAS LANDING NAVBAR */}
+      {/* CLEAN 3-ZONE SOLID SAAS LANDING NAVBAR */}
       <header
-        className={`sticky top-0 z-30 border-b backdrop-blur-md ${
+        className={`sticky top-0 z-30 border-b ${
           isDark
-            ? 'bg-[#0B1426]/90 border-slate-800 text-white'
-            : 'bg-[#F7F9FC]/90 border-slate-200/80 text-slate-900'
+            ? 'bg-[#0B1426] border-slate-800 text-white'
+            : 'bg-[#F7F9FC] border-slate-200 text-slate-900'
         }`}
       >
-        <div className="mx-auto max-w-[1280px] px-5 sm:px-8 h-16 flex items-center justify-between gap-8">
+        <div className="mx-auto max-w-[1280px] px-4 sm:px-8 h-14 sm:h-16 flex items-center justify-between gap-4 sm:gap-8">
           {/* Zone 1: Brand Emblem + Single-line Wordmark */}
           <Link
             to="/"
@@ -142,21 +142,21 @@ export default function LandingPage() {
           </nav>
 
           {/* Zone 3: Light/Dark Switch + Primary Sign In CTA */}
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
             <button
               type="button"
               onClick={toggleTheme}
               aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-              className="clay-btn-soft inline-flex items-center gap-1.5 rounded-2xl px-3 py-2 text-xs font-semibold whitespace-nowrap shrink-0"
+              className="clay-btn-soft min-h-[40px] inline-flex items-center justify-center gap-1.5 rounded-2xl px-2.5 sm:px-3 py-2 text-xs font-semibold whitespace-nowrap shrink-0"
             >
               {isDark ? (
                 <>
-                  <Sun className="h-3.5 w-3.5 text-amber-400" />
+                  <Sun className="h-4 w-4 text-amber-400" />
                   <span className="hidden sm:inline">Light</span>
                 </>
               ) : (
                 <>
-                  <Moon className="h-3.5 w-3.5 text-slate-600" />
+                  <Moon className="h-4 w-4 text-slate-700" />
                   <span className="hidden sm:inline">Dark</span>
                 </>
               )}
@@ -165,7 +165,7 @@ export default function LandingPage() {
             <button
               type="button"
               onClick={() => navigate('/login')}
-              className="clay-btn-primary inline-flex items-center gap-2 rounded-2xl px-4 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0"
+              className="clay-btn-primary min-h-[40px] inline-flex items-center gap-1.5 sm:gap-2 rounded-2xl px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0"
             >
               <span>Sign In</span>
               <ArrowRight className="h-3.5 w-3.5" />
@@ -175,41 +175,47 @@ export default function LandingPage() {
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-label="Toggle navigation menu"
-              className="md:hidden clay-btn-soft p-2 rounded-xl"
+              className="md:hidden clay-btn-soft min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl"
             >
               {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
           </div>
         </div>
 
-        {/* Mobile Drawer */}
+        {/* Solid Opaque Mobile Drawer */}
         {mobileMenuOpen && (
-          <div className="md:hidden border-t border-slate-200/80 dark:border-slate-800 bg-[#F7F9FC] dark:bg-[#0B1426] px-5 py-4 space-y-2.5 text-sm font-medium">
+          <div
+            className={`md:hidden border-t px-5 py-4 space-y-1 text-sm font-medium ${
+              isDark
+                ? 'border-slate-800 bg-[#0B1426] text-slate-200'
+                : 'border-slate-200 bg-[#F7F9FC] text-slate-800'
+            }`}
+          >
             <a
               href="#how-it-works"
               onClick={() => setMobileMenuOpen(false)}
-              className="block py-1.5 text-slate-700 dark:text-slate-200"
+              className="flex items-center min-h-[44px]"
             >
               How It Works
             </a>
             <a
               href="#prototype"
               onClick={() => setMobileMenuOpen(false)}
-              className="block py-1.5 text-slate-700 dark:text-slate-200"
+              className="flex items-center min-h-[44px]"
             >
               Prototype Rig
             </a>
             <a
               href="#capabilities"
               onClick={() => setMobileMenuOpen(false)}
-              className="block py-1.5 text-slate-700 dark:text-slate-200"
+              className="flex items-center min-h-[44px]"
             >
               Capabilities
             </a>
             <a
               href="#field-study"
               onClick={() => setMobileMenuOpen(false)}
-              className="block py-1.5 text-slate-700 dark:text-slate-200"
+              className="flex items-center min-h-[44px]"
             >
               Field Study
             </a>
@@ -218,15 +224,15 @@ export default function LandingPage() {
       </header>
 
       {/* PUBLIC SAAS LANDING CANVAS */}
-      <main className="flex-1 mx-auto w-full max-w-[1280px] px-5 sm:px-8 py-10 sm:py-14 space-y-16">
+      <main className="flex-1 mx-auto w-full max-w-[1280px] px-4 sm:px-8 py-7 sm:py-14 space-y-12 sm:space-y-16">
         {/* 1. EDITORIAL CLAY HERO (DISTINCT FROM WORKSPACE DASHBOARD) */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-          <div className="lg:col-span-6 space-y-6">
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-12 items-center">
+          <div className="lg:col-span-6 space-y-5 sm:space-y-6">
             <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
               Automatic Street Light System &middot; VTU 1BIDTL158 &middot; Bengaluru Field Prototype
             </div>
 
-            <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight leading-[1.08] text-slate-900 dark:text-white">
+            <h1 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.1] text-slate-900 dark:text-white">
               End daytime streetlamp waste with optical sensing.
             </h1>
 

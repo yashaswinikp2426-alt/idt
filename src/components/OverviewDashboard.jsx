@@ -148,14 +148,14 @@ export default function OverviewDashboard() {
         </div>
       </div>
 
-      {/* Primary KPI Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <div className="surface-card rounded-2xl p-5">
-          <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-            <span>Simulated Poles (6-Pole Concept)</span>
-            <span className="font-mono text-blue-600 dark:text-sky-300 font-semibold">DEMO</span>
+      {/* Primary KPI Grid (2-up compact cards on mobile, 4-up on xl desktop) */}
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
+        <div className="surface-card rounded-2xl p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-1 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
+            <span className="truncate">Simulated Poles</span>
+            <span className="font-mono text-blue-600 dark:text-sky-300 font-semibold shrink-0">DEMO</span>
           </div>
-          <div className="mt-2 font-display text-3xl font-bold tabular-nums">
+          <div className="mt-1.5 sm:mt-2 font-display text-2xl sm:text-3xl font-bold tabular-nums">
             {CORRIDOR_POLES.length} Poles
           </div>
           <div className="mt-2 text-xs font-mono text-slate-600 dark:text-slate-300 tabular-nums">
@@ -167,47 +167,47 @@ export default function OverviewDashboard() {
           </div>
         </div>
 
-        <div className="surface-card rounded-2xl p-5">
-          <div className="flex items-center justify-between text-xs text-emerald-700 dark:text-emerald-300 font-medium">
-            <span>Estimated Energy Savings</span>
-            <Zap className="h-4 w-4 text-emerald-500" />
+        <div className="surface-card rounded-2xl p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-1 text-[11px] sm:text-xs text-emerald-700 dark:text-emerald-300 font-medium">
+            <span className="truncate">Energy Savings</span>
+            <Zap className="h-4 w-4 text-emerald-500 shrink-0" />
           </div>
-          <div className="mt-2 font-display text-3xl font-bold tabular-nums">
+          <div className="mt-1.5 sm:mt-2 font-display text-2xl sm:text-3xl font-bold tabular-nums">
             {liveSavingsPct}% Saved
           </div>
-          <div className="mt-2 text-xs font-mono text-slate-600 dark:text-slate-300 tabular-nums">
-            {estimatedDailyKwh} kWh/day vs {baselineDailyKwh} kWh baseline
+          <div className="mt-2 text-[11px] sm:text-xs font-mono text-slate-600 dark:text-slate-300 tabular-nums">
+            {estimatedDailyKwh} / {baselineDailyKwh} kWh
           </div>
         </div>
 
-        <div className="surface-card rounded-2xl p-5">
-          <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-            <span>Simulated LDR Reading (A0)</span>
-            <span className="font-mono text-blue-600 dark:text-sky-300 font-semibold">SIM</span>
+        <div className="surface-card rounded-2xl p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-1 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
+            <span className="truncate">LDR Sensor (A0)</span>
+            <span className="font-mono text-blue-600 dark:text-sky-300 font-semibold shrink-0">SIM</span>
           </div>
-          <div className="mt-2 font-display text-3xl font-bold tabular-nums">
+          <div className="mt-1.5 sm:mt-2 font-display text-2xl sm:text-3xl font-bold tabular-nums">
             {protoTelemetry.adc}{' '}
-            <span className="text-base font-normal text-slate-400">/ 1023</span>
+            <span className="text-xs sm:text-base font-normal text-slate-400">/ 1023</span>
           </div>
-          <div className="mt-2 text-xs font-mono text-slate-600 dark:text-slate-300 tabular-nums">
+          <div className="mt-2 text-[11px] sm:text-xs font-mono text-slate-600 dark:text-slate-300 tabular-nums truncate">
             {protoTelemetry.voltage.toFixed(2)}V · {protoMode}
           </div>
         </div>
 
-        <div className="surface-card rounded-2xl p-5">
-          <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-            <span>Relay Status (D2) &amp; PIR Concept</span>
-            <Radio className="h-4 w-4 text-blue-600 dark:text-sky-400" />
+        <div className="surface-card rounded-2xl p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-1 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
+            <span className="truncate">Relay (D2)</span>
+            <Radio className="h-4 w-4 text-blue-600 dark:text-sky-400 shrink-0" />
           </div>
           <div
-            className={`mt-2 font-display text-3xl font-bold ${
+            className={`mt-1.5 sm:mt-2 font-display text-2xl sm:text-3xl font-bold ${
               protoRelayOn ? 'text-emerald-600 dark:text-emerald-400' : 'text-blue-600 dark:text-sky-300'
             }`}
           >
             Relay {protoRelayOn ? 'ON' : 'OFF'}
           </div>
-          <div className="mt-2 text-xs font-mono text-slate-600 dark:text-slate-300 tabular-nums">
-            Corridor PIR: {pirTriggersActive} Active · {totalLiveWatts}W Draw
+          <div className="mt-2 text-[11px] sm:text-xs font-mono text-slate-600 dark:text-slate-300 tabular-nums truncate">
+            PIR: {pirTriggersActive} · {totalLiveWatts}W
           </div>
         </div>
       </div>
@@ -227,7 +227,7 @@ export default function OverviewDashboard() {
             </span>
           </div>
 
-          <div className="h-64 w-full">
+          <div className="h-52 sm:h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={chartSeries} margin={{ top: 10, right: 10, left: -12, bottom: 0 }}>
                 <defs>

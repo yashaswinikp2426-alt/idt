@@ -44,14 +44,16 @@ export default function SettingsPage() {
     }
 
     setError('');
-    setSettings({
+    setSettings((prev) => ({
+      ...prev,
       theme,
+      themeVersion: 3,
       simSpeed: Number(simSpeed),
       defaultScenario,
       dayThreshold: Math.round(dayNum),
       nightThreshold: Math.round(nightNum),
       stabilityDelaySec: Number(delayNum.toFixed(1)),
-    });
+    }));
     setSavedNotice('Settings saved to persistent storage.');
     setTimeout(() => setSavedNotice(''), 3000);
   };
@@ -232,7 +234,7 @@ export default function SettingsPage() {
           <div className="flex justify-end">
             <button
               type="submit"
-              className="inline-flex items-center gap-2 rounded-xl bg-[#1D63ED] hover:bg-blue-500 text-white font-semibold px-5 py-2.5 text-xs"
+              className="min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#1D63ED] hover:bg-blue-500 text-white font-semibold px-5 py-2.5 text-xs"
             >
               <Save className="h-3.5 w-3.5" />
               <span>Save Configuration</span>
@@ -252,7 +254,7 @@ export default function SettingsPage() {
             <button
               type="button"
               onClick={handleExportJsonBackup}
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-300 dark:border-slate-700 hover:border-blue-500 px-4 py-2.5 text-xs font-semibold"
+              className="min-h-[44px] inline-flex items-center gap-2 rounded-xl border border-slate-300 dark:border-slate-700 hover:border-blue-500 px-4 py-2.5 text-xs font-semibold"
             >
               <Download className="h-4 w-4 text-blue-600 dark:text-sky-400" />
               <span>Export JSON Backup</span>
@@ -261,7 +263,7 @@ export default function SettingsPage() {
             <button
               type="button"
               onClick={() => setConfirmReset(true)}
-              className="inline-flex items-center gap-2 rounded-xl border border-rose-300 bg-rose-50 hover:bg-rose-100 dark:border-rose-500/40 dark:bg-rose-500/10 dark:hover:bg-rose-500/20 px-4 py-2.5 text-xs font-semibold text-rose-700 dark:text-rose-200"
+              className="min-h-[44px] inline-flex items-center gap-2 rounded-xl border border-rose-300 bg-rose-50 hover:bg-rose-100 dark:border-rose-500/40 dark:bg-rose-500/10 dark:hover:bg-rose-500/20 px-4 py-2.5 text-xs font-semibold text-rose-700 dark:text-rose-200"
             >
               <RotateCcw className="h-4 w-4" />
               <span>Reset All Simulation Data</span>

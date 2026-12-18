@@ -161,7 +161,7 @@ export default function FaultDispatch() {
             </h2>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-[11px] font-mono text-slate-500 dark:text-slate-400 mb-1.5">
                 Target Pole
@@ -169,7 +169,7 @@ export default function FaultDispatch() {
               <select
                 value={poleId}
                 onChange={(e) => setPoleId(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2.5 text-sm font-mono text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
+                className="min-h-[42px] w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2.5 text-sm font-mono text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
               >
                 {CORRIDOR_POLES.map((p) => (
                   <option key={p.id} value={p.id}>
