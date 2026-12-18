@@ -5,7 +5,6 @@ import {
   ArrowLeft,
   BarChart3,
   BrainCircuit,
-  CheckCircle2,
   Clock,
   Cpu,
   Database,
@@ -23,7 +22,6 @@ import {
   X,
 } from 'lucide-react';
 import { useLumina } from '../context/LuminaContext';
-import QuickScenarioToolbar from './QuickScenarioToolbar';
 
 const SIDEBAR_ITEMS = [
   { to: '/overview', label: 'Overview', icon: BarChart3 },
@@ -79,7 +77,7 @@ export default function AppShell({ children, session, onLogout }) {
   const [clock, setClock] = useState(() =>
     new Date().toLocaleTimeString('en-IN', { hour12: false })
   );
-  const { openFaultCount, settings, setSettings, scenarioStatus } = useLumina();
+  const { openFaultCount, settings, setSettings } = useLumina();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -271,33 +269,33 @@ export default function AppShell({ children, session, onLogout }) {
               </Link>
             </div>
 
-            {/* Desktop Quick Scenario Toolbar */}
-            <div className="hidden md:flex items-center justify-center">
-              <QuickScenarioToolbar />
+            {/* Center Page Title & Clock */}
+            <div className="hidden md:flex items-center gap-2.5 text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
+              <span className="font-semibold text-slate-700 dark:text-slate-200">{currentTitle}</span>
+              <span aria-hidden="true">&middot;</span>
+              <span className="font-mono tabular-nums inline-flex items-center gap-1">
+                <Clock className="h-3.5 w-3.5" />
+                {clock}
+              </span>
             </div>
 
             {/* Theme Switch (Light/Dark Only), Profile, Logout */}
             <div className="flex items-center gap-2.5 shrink-0">
-              <div className="hidden 2xl:flex items-center gap-1.5 font-mono text-xs text-slate-500 dark:text-slate-400 tabular-nums pr-1">
-                <Clock className="h-3.5 w-3.5" />
-                <span>{clock}</span>
-              </div>
-
               <button
                 type="button"
                 onClick={toggleLightDark}
                 aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-                className="clay-btn-soft inline-flex items-center gap-1.5 rounded-2xl px-3 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0"
+                className="clay-btn-soft inline-flex items-center gap-1.5 rounded-2xl px-3.5 py-2 text-xs font-semibold whitespace-nowrap shrink-0"
               >
                 {isDark ? (
                   <>
                     <Sun className="h-3.5 w-3.5 text-amber-400" />
-                    <span className="hidden sm:inline">Light</span>
+                    <span>Light Mode</span>
                   </>
                 ) : (
                   <>
                     <Moon className="h-3.5 w-3.5 text-slate-600" />
-                    <span className="hidden sm:inline">Dark</span>
+                    <span>Dark Mode</span>
                   </>
                 )}
               </button>
@@ -313,28 +311,16 @@ export default function AppShell({ children, session, onLogout }) {
               <button
                 type="button"
                 onClick={() => onLogout?.()}
-                className="clay-btn-soft inline-flex items-center gap-1.5 rounded-2xl px-3.5 py-1.5 text-xs font-semibold text-rose-700 dark:text-rose-300 whitespace-nowrap shrink-0"
+                className="clay-btn-soft inline-flex items-center gap-1.5 rounded-2xl px-3.5 py-2 text-xs font-semibold text-rose-700 dark:text-rose-300 whitespace-nowrap shrink-0"
               >
                 <LogOut className="h-3.5 w-3.5" />
                 <span>Logout</span>
               </button>
             </div>
           </div>
-
-          {/* Mobile Quick Scenario Strip */}
-          <div className="md:hidden border-t border-slate-200/70 dark:border-slate-800 px-4 py-2 overflow-x-auto">
-            <QuickScenarioToolbar />
-          </div>
         </header>
 
         <main className="flex-1 mx-auto w-full max-w-[1440px] px-4 sm:px-7 py-5 sm:py-6">
-          {/* Instant Scenario Action Status Feedback */}
-          {scenarioStatus && (
-            <div className="no-print mb-4 clay-card rounded-2xl px-4 py-2.5 flex items-center gap-2 text-xs font-semibold text-[#1D4ED8] dark:text-sky-300">
-              <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-              <span>{scenarioStatus}</span>
-            </div>
-          )}
 
           {/* Back Button & Breadcrumb Bar on Workspace Sub-Pages */}
           <div className="no-print mb-5 flex flex-wrap items-center justify-between gap-2">
