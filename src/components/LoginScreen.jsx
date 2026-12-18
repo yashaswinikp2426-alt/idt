@@ -9,6 +9,7 @@ import {
   Sun,
 } from 'lucide-react';
 import { useLumina } from '../context/LuminaContext';
+import BrandLogo from './BrandLogo';
 
 export default function LoginScreen({ onLogin, onBackHome }) {
   const { settings, setSettings } = useLumina();
@@ -99,8 +100,11 @@ export default function LoginScreen({ onLogin, onBackHome }) {
 
         {/* Simple Centered Clay Login Card */}
         <div className="clay-card rounded-[28px] p-6 sm:p-8 space-y-6">
-          <div className="text-center space-y-1.5">
-            <div className="font-display text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+          <div className="text-center space-y-2">
+            <div className="flex justify-center pb-1">
+              <BrandLogo size="lg" variant="icon" />
+            </div>
+            <div className="font-display text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">
               LUMINA <span className="text-[#1D4ED8] dark:text-sky-400">GRID OS</span>
             </div>
             <h1 className="font-display text-2xl font-bold text-slate-900 dark:text-white">

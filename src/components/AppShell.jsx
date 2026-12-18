@@ -22,6 +22,7 @@ import {
   X,
 } from 'lucide-react';
 import { useLumina } from '../context/LuminaContext';
+import BrandLogo from './BrandLogo';
 
 const SIDEBAR_ITEMS = [
   { to: '/overview', label: 'Overview', icon: BarChart3 },
@@ -49,28 +50,6 @@ const ROUTE_TITLES = {
   '/settings': 'Settings',
 };
 
-function StreetlampLogo({ lightSurface = true }) {
-  return (
-    <svg viewBox="0 0 64 64" className="h-9 w-9 shrink-0" aria-hidden="true">
-      <defs>
-        <radialGradient id="lampGlow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#fde047" stopOpacity="0.95" />
-          <stop offset="55%" stopColor="#f59e0b" stopOpacity="0.45" />
-          <stop offset="100%" stopColor="#f59e0b" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <circle cx="43" cy="18" r="14" fill="url(#lampGlow)" />
-      <path
-        d="M24 56 L24 22 C24 14 31 12 40 15"
-        fill="none"
-        stroke={lightSurface ? '#1e3a8a' : '#e2e8f0'}
-        strokeWidth="4"
-        strokeLinecap="round"
-      />
-      <ellipse cx="42" cy="16" rx="7" ry="3.2" fill="#f59e0b" />
-    </svg>
-  );
-}
 
 export default function AppShell({ children, session, onLogout }) {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -125,9 +104,7 @@ export default function AppShell({ children, session, onLogout }) {
             isDark ? 'border-slate-800' : 'border-slate-200/80'
           }`}
         >
-          <div className="clay-tile h-11 w-11 rounded-2xl flex items-center justify-center shrink-0">
-            <StreetlampLogo lightSurface={!isDark} />
-          </div>
+          <BrandLogo size="md" variant="icon" />
           <div className="min-w-0">
             <div className="font-display text-base font-extrabold tracking-tight leading-tight text-slate-900 dark:text-white">
               LUMINA <span className="text-[#1D4ED8] dark:text-sky-400">GRID OS</span>
@@ -263,9 +240,9 @@ export default function AppShell({ children, session, onLogout }) {
               </button>
               <Link
                 to="/overview"
-                className="font-display text-base sm:text-lg font-extrabold tracking-tight whitespace-nowrap shrink-0"
+                className="inline-flex items-center whitespace-nowrap shrink-0"
               >
-                LUMINA <span className="text-[#1D4ED8] dark:text-sky-400">GRID OS</span>
+                <BrandLogo size="sm" textClassName="text-base sm:text-lg" />
               </Link>
             </div>
 

@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useLumina } from '../context/LuminaContext';
 import { PROJECT_ASSETS, PROJECT_INFO } from '../data/projectData';
+import BrandLogo from './BrandLogo';
 
 const WORKFLOW_STAGES = [
   {
@@ -104,12 +105,12 @@ export default function LandingPage() {
         }`}
       >
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8 h-16 flex items-center justify-between gap-8">
-          {/* Zone 1: Single-line Wordmark */}
+          {/* Zone 1: Brand Emblem + Single-line Wordmark */}
           <Link
             to="/"
-            className="font-display text-lg font-extrabold tracking-tight whitespace-nowrap shrink-0"
+            className="inline-flex items-center whitespace-nowrap shrink-0"
           >
-            LUMINA <span className="text-[#1D4ED8] dark:text-sky-400">GRID OS</span>
+            <BrandLogo size="sm" textClassName="text-base sm:text-lg" />
           </Link>
 
           {/* Zone 2: Editorial Section Navigation */}
@@ -485,11 +486,9 @@ export default function LandingPage() {
       {/* QUIET FOOTER */}
       <footer className="border-t border-slate-200/90 dark:border-slate-800 bg-[#F7F9FC]/70 dark:bg-[#0B1426]/70">
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
-          <div>
-            <span className="font-display font-bold text-slate-900 dark:text-white">
-              LUMINA GRID OS
-            </span>{' '}
-            &middot; {PROJECT_INFO.projectTitle} &middot; Software-Only Demonstration
+          <div className="flex flex-wrap items-center gap-2.5">
+            <BrandLogo size="sm" textClassName="text-xs" />
+            <span>&middot; {PROJECT_INFO.projectTitle} &middot; Software-Only Demonstration</span>
           </div>
           <div className="flex flex-wrap items-center gap-5 font-medium">
             <a href="#how-it-works" className="hover:text-slate-900 dark:hover:text-white">
