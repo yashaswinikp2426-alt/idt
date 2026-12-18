@@ -1,122 +1,185 @@
-import React, { useState } from 'react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
-  Activity,
   AlertTriangle,
+  ArrowLeft,
   BarChart3,
-  Calculator,
+  BrainCircuit,
+  Clock,
   Cpu,
   Database,
   FileText,
   FlaskConical,
   Home,
-  LayoutDashboard,
-  Lightbulb,
+  LogIn,
+  LogOut,
+  MapPin,
   Menu,
+  Moon,
   Settings,
+  Sun,
+  User,
   X,
-  Zap,
 } from 'lucide-react';
 import { useLumina } from '../context/LuminaContext';
+import QuickScenarioToolbar from './QuickScenarioToolbar';
 
-const PRIMARY_NAV = [
-  { to: '/overview', label: 'Overview', icon: LayoutDashboard },
-  { to: '/hardware', label: 'Hardware Sim', icon: Cpu },
-  { to: '/design-thinking', label: 'Design Thinking', icon: Lightbulb },
+const SIDEBAR_ITEMS = [
+  { to: '/overview', label: 'Overview', icon: BarChart3 },
+  { to: '/hardware', label: 'Hardware', icon: Cpu },
+  { to: '/design-thinking', label: 'Design Thinking', icon: BrainCircuit },
   { to: '/testing-lab', label: 'Testing Lab', icon: FlaskConical },
   { to: '/data-logs', label: 'Data & Logs', icon: Database },
   { to: '/reports', label: 'Reports', icon: FileText },
-];
-
-const SECONDARY_NAV = [
-  { to: '/smart-city', label: 'Smart City Visual', icon: Activity },
-  { to: '/faults', label: 'Fault Monitoring', icon: AlertTriangle },
-  { to: '/roi', label: 'ROI Calculator', icon: Calculator },
+  { to: '/smart-city', label: 'Smart City', icon: MapPin },
+  { to: '/faults', label: 'Fault Alerts', icon: AlertTriangle, badge: true },
   { to: '/settings', label: 'Settings', icon: Settings },
+  { to: '/', label: 'Landing Page', icon: Home },
 ];
 
-const PAGE_TITLES = {
-  '/overview': 'Engineering Overview',
+const ROUTE_TITLES = {
+  '/': 'Home',
+  '/overview': 'Overview Dashboard',
   '/hardware': 'Hardware Simulation',
-  '/design-thinking': 'Design Thinking (1BIDTL158)',
-  '/testing-lab': 'Testing & Validation Lab',
-  '/data-logs': 'Data & Telemetry Logs',
-  '/reports': 'Reports & Faculty Evaluation',
+  '/design-thinking': 'Design Thinking',
+  '/testing-lab': 'Testing Lab',
+  '/data-logs': 'Data & Logs',
+  '/reports': 'Reports & Analytics',
   '/smart-city': 'Smart City Visualization',
-  '/faults': 'Fault Monitoring & Dispatch',
-  '/roi': 'BESCOM ROI & Payback Model',
-  '/settings': 'System Settings',
+  '/faults': 'Fault Alerts & Dispatch',
+  '/roi': 'ROI Calculator',
+  '/settings': 'Settings',
 };
 
-export default function AppShell({ children }) {
+function StreetlampLogo({ lightSurface = true }) {
+  return (
+    <svg
+      viewBox="0 0 64 64"
+      className="h-9 w-9 shrink-0"
+      aria-hidden="true"
+    >
+      <defs>
+        <radialGradient id="lampGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#fde047" stopOpacity="0.95" />
+          <stop offset="55%" stopColor="#f59e0b" stopOpacity="0.45" />
+          <stop offset="100%" stopColor="#f59e0b" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <circle cx="43" cy="18" r="14" fill="url(#lampGlow)" />
+      <path
+        d="M24 56 L24 22 C24 14 31 12 40 15"
+        fill="none"
+        stroke={lightSurface ? '#1e3a8a' : '#e2e8f0'}
+        strokeWidth="4"
+        strokeLinecap="round"
+      />
+      <ellipse cx="42" cy="16" rx="7" ry="3.2" fill="#f59e0b" />
+    </svg>
+  );
+}
+
+export default function AppShell({ children, session, onLogout }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [clock, setClock] = useState(() =>
+    new Date().toLocaleTimeString('en-IN', { hour12: false })
+  );
+  const { openFaultCount, settings, setSettings } = useLumina();
   const location = useLocation();
-  const { protoAdc, protoRelayOn, openFaultCount, settings } = useLumina();
+  const navigate = useNavigate();
 
-  const currentTitle = PAGE_TITLES[location.pathname] || 'Command Workspace';
-  const isLight = settings.theme === 'daylight-slate';
+  useEffect(() => {
+    const t = setInterval(() => {
+      setClock(new Date().toLocaleTimeString('en-IN', { hour12: false }));
+    }, 1000);
+    return () => clearInterval(t);
+  }, []);
 
-  const sidebarContent = (
-    <div className="flex flex-col h-full justify-between py-5 px-3.5">
-      <div className="space-y-6">
+  const isDarkCanvas =
+    settings.theme === 'obsidian-navy' || settings.theme === 'midnight-cyan';
+  const isLightSidebar = settings.theme === 'clay-light';
+  const isWorkspaceRoot = location.pathname === '/overview';
+  const currentTitle = ROUTE_TITLES[location.pathname] || 'Dashboard';
+
+  const handleBack = () => {
+    const historyIdx = window.history.state?.idx ?? 0;
+    if (historyIdx > 0) {
+      navigate(-1);
+    } else {
+      navigate('/overview');
+    }
+  };
+
+  const toggleLightDark = () => {
+    setSettings((prev) => ({
+      ...prev,
+      theme: isDarkCanvas ? 'clay-light' : 'obsidian-navy',
+      themeVersion: 2,
+    }));
+  };
+
+  const sidebarMarkup = (
+    <div
+      className={`flex flex-col h-full justify-between select-none ${
+        isLightSidebar
+          ? 'bg-[#F4F7FC] text-slate-800 border-r border-slate-200/90'
+          : 'bg-gradient-to-b from-[#0A193A] via-[#081532] to-[#050E24] text-white'
+      }`}
+    >
+      <div>
+        {/* Brand Block */}
         <Link
           to="/"
           onClick={() => setMobileOpen(false)}
-          className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl hover:bg-cyan-500/10 transition-colors"
+          className={`flex items-center gap-3 px-5 py-5 border-b ${
+            isLightSidebar ? 'border-slate-200/80' : 'border-white/10'
+          }`}
         >
-          <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-cyan-400 via-blue-500 to-indigo-600 flex items-center justify-center shadow-[0_0_18px_rgba(6,182,212,0.45)] shrink-0">
-            <Zap className="h-5 w-5 text-white" />
+          <div
+            className={`h-11 w-11 rounded-2xl flex items-center justify-center shrink-0 ${
+              isLightSidebar ? 'clay-tile' : 'bg-white/10 border border-white/15'
+            }`}
+          >
+            <StreetlampLogo lightSurface={isLightSidebar} />
           </div>
           <div className="min-w-0">
-            <div className="font-display text-sm font-bold tracking-tight whitespace-nowrap">
-              LUMINA GRID OS
+            <div
+              className={`font-display text-base font-extrabold tracking-tight leading-tight ${
+                isLightSidebar ? 'text-slate-900' : 'text-white'
+              }`}
+            >
+              LUMINA
+              <span className={isLightSidebar ? ' text-[#1D4ED8]' : ' text-sky-300'}>
+                {' '}
+                GRID OS
+              </span>
             </div>
-            <div className="text-[11px] text-slate-400 truncate">Smart. Sustainable. Automated.</div>
+            <div
+              className={`text-[11px] font-medium ${
+                isLightSidebar ? 'text-slate-500' : 'text-slate-300'
+              }`}
+            >
+              Smart. Sustainable.
+            </div>
           </div>
         </Link>
 
-        <nav className="space-y-1">
-          <div className="px-3 pb-1 text-[11px] font-medium text-slate-400">Core Modules</div>
-          {PRIMARY_NAV.map((item) => {
+        {/* Nav List */}
+        <nav className="px-3.5 py-4 space-y-1.5">
+          {SIDEBAR_ITEMS.map((item) => {
             const Icon = item.icon;
             return (
               <NavLink
                 key={item.to}
                 to={item.to}
+                end={item.to === '/'}
                 onClick={() => setMobileOpen(false)}
                 className={({ isActive }) =>
-                  `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium whitespace-nowrap transition-colors ${
+                  `flex items-center justify-between gap-2.5 rounded-2xl px-3.5 py-2.5 text-[13px] font-semibold whitespace-nowrap transition-all ${
                     isActive
-                      ? 'bg-gradient-to-r from-cyan-500/20 to-blue-500/10 text-cyan-300 border border-cyan-500/35'
-                      : isLight
-                      ? 'text-slate-700 hover:bg-slate-200/70 border border-transparent'
-                      : 'text-slate-300 hover:text-white hover:bg-slate-800/60 border border-transparent'
-                  }`
-                }
-              >
-                <Icon className="h-4 w-4 shrink-0" />
-                <span>{item.label}</span>
-              </NavLink>
-            );
-          })}
-        </nav>
-
-        <nav className="space-y-1 pt-2 border-t border-slate-800/60">
-          <div className="px-3 pb-1 text-[11px] font-medium text-slate-400">Operations &amp; Config</div>
-          {SECONDARY_NAV.map((item) => {
-            const Icon = item.icon;
-            return (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                onClick={() => setMobileOpen(false)}
-                className={({ isActive }) =>
-                  `flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-sm font-medium whitespace-nowrap transition-colors ${
-                    isActive
-                      ? 'bg-gradient-to-r from-cyan-500/20 to-blue-500/10 text-cyan-300 border border-cyan-500/35'
-                      : isLight
-                      ? 'text-slate-700 hover:bg-slate-200/70 border border-transparent'
-                      : 'text-slate-300 hover:text-white hover:bg-slate-800/60 border border-transparent'
+                      ? 'clay-btn-primary text-white'
+                      : isLightSidebar
+                      ? 'text-slate-600 hover:text-slate-900 hover:bg-white/90 hover:shadow-[4px_6px_14px_rgba(148,163,184,0.16)]'
+                      : 'text-slate-300 hover:text-white hover:bg-white/10'
                   }`
                 }
               >
@@ -124,8 +187,12 @@ export default function AppShell({ children }) {
                   <Icon className="h-4 w-4 shrink-0" />
                   <span>{item.label}</span>
                 </span>
-                {item.to === '/faults' && openFaultCount > 0 && (
-                  <span className="font-mono text-xs font-semibold text-rose-400 tabular-nums">
+                {item.badge && openFaultCount > 0 && (
+                  <span
+                    className={`font-mono text-[11px] font-bold tabular-nums ${
+                      isLightSidebar ? 'text-rose-600' : 'text-rose-300'
+                    }`}
+                  >
                     {openFaultCount}
                   </span>
                 )}
@@ -135,139 +202,220 @@ export default function AppShell({ children }) {
         </nav>
       </div>
 
-      <div className="space-y-3 pt-4 border-t border-slate-800/60">
-        <div className="rounded-xl border border-cyan-500/20 bg-cyan-500/5 p-3 text-xs">
-          <div className="font-mono text-[11px] text-cyan-300 font-semibold">
-            DEMO / SIMULATION MODE
+      {/* Bottom Operator & Logout */}
+      <div
+        className={`p-4 border-t space-y-2.5 ${
+          isLightSidebar ? 'border-slate-200/80' : 'border-white/10'
+        }`}
+      >
+        {session?.operatorId && (
+          <div
+            className={`px-3 py-2.5 rounded-2xl text-xs flex items-center justify-between gap-2 ${
+              isLightSidebar
+                ? 'clay-well text-slate-600'
+                : 'bg-white/5 border border-white/10 text-slate-300'
+            }`}
+          >
+            <div className="min-w-0">
+              <div className="text-[10px] opacity-75">Active Session</div>
+              <div className="font-mono font-semibold truncate">{session.operatorId}</div>
+            </div>
+            <Link
+              to="/login"
+              onClick={() => setMobileOpen(false)}
+              className={`inline-flex items-center gap-1 text-[11px] font-semibold whitespace-nowrap shrink-0 ${
+                isLightSidebar ? 'text-[#1D4ED8] hover:underline' : 'text-sky-300 hover:underline'
+              }`}
+            >
+              <LogIn className="h-3 w-3" />
+              <span>Login</span>
+            </Link>
           </div>
-          <div className="mt-1 text-slate-400 leading-relaxed">
-            Software-only prototype twin. No physical Arduino connected.
-          </div>
-          <div className="mt-2 pt-2 border-t border-slate-800/70 flex items-center justify-between font-mono text-[11px] tabular-nums">
-            <span className="text-slate-400">A0: {protoAdc} ADC</span>
-            <span className={protoRelayOn ? 'text-emerald-400' : 'text-sky-400'}>
-              D2: {protoRelayOn ? 'ON' : 'OFF'}
-            </span>
-          </div>
-        </div>
+        )}
 
-        <Link
-          to="/"
-          onClick={() => setMobileOpen(false)}
-          className="flex items-center justify-center gap-2 rounded-xl border border-slate-700/70 px-3 py-2 text-xs font-medium text-slate-300 hover:text-white hover:border-cyan-500/40 transition-colors"
+        <button
+          type="button"
+          onClick={() => {
+            setMobileOpen(false);
+            onLogout?.();
+          }}
+          className={`w-full flex items-center justify-center gap-2 rounded-2xl px-3.5 py-2.5 text-xs font-semibold transition-all ${
+            isLightSidebar
+              ? 'clay-btn-soft text-rose-700 hover:text-rose-800'
+              : 'border border-rose-400/35 bg-rose-500/15 hover:bg-rose-500/25 text-rose-200'
+          }`}
         >
-          <Home className="h-3.5 w-3.5" />
-          <span>Landing Showcase</span>
-        </Link>
+          <LogOut className="h-3.5 w-3.5" />
+          <span>Logout</span>
+        </button>
+
+        <div
+          className={`pt-1 text-center text-[11px] font-medium ${
+            isLightSidebar ? 'text-slate-500' : 'text-slate-400'
+          }`}
+        >
+          Automatic Street Light System
+        </div>
       </div>
     </div>
   );
 
   return (
     <div
-      className={`min-h-screen bg-grid-obsidian flex ${
-        isLight ? 'bg-slate-50 text-slate-900' : 'bg-[#040711] text-slate-100'
+      className={`min-h-screen flex ${
+        isDarkCanvas ? 'bg-[#070E1D] text-slate-100' : 'bg-[#EDF2F8] text-slate-900'
       }`}
     >
-      {/* Desktop Sidebar */}
-      <aside
-        className={`no-print hidden lg:block w-64 shrink-0 border-r sticky top-0 h-screen overflow-y-auto ${
-          isLight
-            ? 'border-slate-200 bg-white/90'
-            : 'border-slate-800/80 bg-[#060b18]/90 backdrop-blur-xl'
-        }`}
-      >
-        {sidebarContent}
+      {/* Desktop Fixed Sidebar */}
+      <aside className="no-print hidden lg:block w-60 shrink-0 sticky top-0 h-screen overflow-y-auto z-30">
+        {sidebarMarkup}
       </aside>
 
       {/* Mobile Drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-black/70 backdrop-blur-sm"
+            className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm"
             onClick={() => setMobileOpen(false)}
           />
-          <aside
-            className={`relative z-10 w-72 max-w-[85vw] h-full overflow-y-auto border-r ${
-              isLight
-                ? 'border-slate-200 bg-white'
-                : 'border-slate-800 bg-[#060b18]'
-            }`}
-          >
+          <aside className="relative z-10 w-64 h-full overflow-y-auto shadow-2xl">
             <button
               type="button"
               onClick={() => setMobileOpen(false)}
-              aria-label="Close navigation menu"
-              className="absolute top-4 right-4 p-2 rounded-lg text-slate-400 hover:text-white"
+              aria-label="Close sidebar"
+              className={`absolute top-4 right-3 p-1.5 rounded-xl ${
+                isLightSidebar ? 'text-slate-500 hover:text-slate-900' : 'text-slate-300 hover:text-white'
+              }`}
             >
               <X className="h-5 w-5" />
             </button>
-            {sidebarContent}
+            {sidebarMarkup}
           </aside>
         </div>
       )}
 
-      {/* Main Content Area */}
+      {/* Main Column */}
       <div className="flex-1 min-w-0 flex flex-col">
-        {/* Top Bar (Strict 3-zone contract) */}
+        {/* Clean 3-Zone Top Header Bar */}
         <header
-          className={`no-print sticky top-0 z-30 border-b backdrop-blur-xl ${
-            isLight
-              ? 'border-slate-200 bg-white/85'
-              : 'border-slate-800/80 bg-[#040711]/85'
+          className={`no-print sticky top-0 z-20 border-b backdrop-blur-md ${
+            isDarkCanvas
+              ? 'bg-[#0B1426]/90 border-slate-800 text-white'
+              : 'bg-[#F7F9FC]/90 border-slate-200/80 text-slate-900'
           }`}
         >
-          <div className="mx-auto max-w-[1440px] px-4 sm:px-6 h-16 flex items-center justify-between gap-6">
+          <div className="mx-auto max-w-[1440px] px-4 sm:px-7 h-16 flex items-center justify-between gap-6">
+            {/* Zone 1: Menu + Single-line Wordmark */}
             <div className="flex items-center gap-3 min-w-0">
               <button
                 type="button"
                 onClick={() => setMobileOpen(true)}
                 aria-label="Open menu"
-                className="lg:hidden p-2 rounded-lg border border-slate-700/60 text-slate-300 hover:text-white"
+                className="lg:hidden clay-btn-soft p-2 rounded-xl"
               >
                 <Menu className="h-5 w-5" />
               </button>
-              <div className="flex items-center gap-2 text-sm truncate">
-                <span className="text-slate-400 hidden sm:inline">LUMINA GRID OS</span>
-                <span className="text-slate-600 hidden sm:inline">/</span>
-                <span className="font-display font-semibold truncate">{currentTitle}</span>
-              </div>
-            </div>
-
-            <div className="hidden md:flex items-center gap-2 text-xs font-mono text-slate-400 whitespace-nowrap shrink-0">
-              <span>SIMULATION ONLY</span>
-              <span aria-hidden="true">·</span>
-              <span className="tabular-nums">A0: {protoAdc} ADC</span>
-              <span aria-hidden="true">·</span>
-              <span className={protoRelayOn ? 'text-emerald-400' : 'text-cyan-400'}>
-                Relay D2: {protoRelayOn ? 'ON' : 'OFF'}
-              </span>
-            </div>
-
-            <div className="flex items-center gap-2 shrink-0">
               <Link
-                to="/reports"
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-semibold px-3.5 py-2 text-xs whitespace-nowrap shrink-0 transition-colors"
+                to="/"
+                className="font-display text-base sm:text-lg font-extrabold tracking-tight whitespace-nowrap shrink-0"
               >
-                <BarChart3 className="h-3.5 w-3.5" />
-                <span>Faculty Report</span>
+                LUMINA <span className="text-[#1D4ED8] dark:text-sky-400">GRID OS</span>
               </Link>
             </div>
+
+            {/* Zone 2: Quick Action Toolbar for Instant Lighting Scenario Testing */}
+            <div className="hidden md:flex items-center justify-center">
+              <QuickScenarioToolbar />
+            </div>
+
+            {/* Zone 3: Theme Switch, Account, Logout */}
+            <div className="flex items-center gap-2.5 shrink-0">
+              <div className="hidden 2xl:flex items-center gap-1.5 font-mono text-xs text-slate-500 dark:text-slate-400 tabular-nums pr-1">
+                <Clock className="h-3.5 w-3.5" />
+                <span>{clock}</span>
+              </div>
+
+              <button
+                type="button"
+                onClick={toggleLightDark}
+                aria-label={isDarkCanvas ? 'Switch to Light Clay Mode' : 'Switch to Dark Mode'}
+                className="clay-btn-soft inline-flex items-center gap-1.5 rounded-2xl px-3 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0"
+              >
+                {isDarkCanvas ? (
+                  <>
+                    <Sun className="h-3.5 w-3.5 text-amber-400" />
+                    <span className="hidden sm:inline">Light Mode</span>
+                  </>
+                ) : (
+                  <>
+                    <Moon className="h-3.5 w-3.5 text-slate-600" />
+                    <span className="hidden sm:inline">Dark</span>
+                  </>
+                )}
+              </button>
+
+              <Link
+                to="/settings"
+                aria-label="Settings and Profile"
+                className="clay-btn-soft h-9 w-9 rounded-2xl flex items-center justify-center shrink-0"
+              >
+                <User className="h-4 w-4 text-[#1D4ED8] dark:text-sky-300" />
+              </Link>
+
+              <button
+                type="button"
+                onClick={() => onLogout?.()}
+                className="clay-btn-soft inline-flex items-center gap-1.5 rounded-2xl px-3.5 py-1.5 text-xs font-semibold text-rose-700 dark:text-rose-300 whitespace-nowrap shrink-0"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                <span>Logout</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Mobile Quick Scenario Strip */}
+          <div className="md:hidden border-t border-slate-200/70 dark:border-slate-800 px-4 py-2 overflow-x-auto">
+            <QuickScenarioToolbar />
           </div>
         </header>
 
-        <main className="flex-1 mx-auto w-full max-w-[1440px] px-4 sm:px-6 py-6 sm:py-8">
+        <main className="flex-1 mx-auto w-full max-w-[1440px] px-4 sm:px-7 py-5 sm:py-6">
+          {/* Back Button & Breadcrumb Bar on Workspace Sub-Pages */}
+          <div className="no-print mb-5 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-3">
+              {!isWorkspaceRoot && (
+                <button
+                  type="button"
+                  onClick={handleBack}
+                  className="clay-btn-soft inline-flex items-center gap-1.5 rounded-2xl px-3.5 py-2 text-xs font-semibold whitespace-nowrap shrink-0"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5 text-[#1D4ED8] dark:text-sky-400" />
+                  <span>Back</span>
+                </button>
+              )}
+
+              <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+                <Link to="/" className="hover:text-[#1D4ED8] dark:hover:text-sky-300 font-medium">
+                  Landing
+                </Link>
+                <span>/</span>
+                <span className="font-semibold text-slate-800 dark:text-slate-200">
+                  {currentTitle}
+                </span>
+              </div>
+            </div>
+
+            <Link
+              to="/"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D4ED8] dark:text-sky-300 hover:underline whitespace-nowrap"
+            >
+              <Home className="h-3.5 w-3.5" />
+              <span>Landing Page</span>
+            </Link>
+          </div>
+
           {children}
         </main>
-
-        <footer className="no-print border-t border-slate-800/70 py-4 px-4 sm:px-6">
-          <div className="mx-auto max-w-[1440px] flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
-            <span>
-              LUMINA GRID OS · Automatic Street Light System · VTU Innovation &amp; Design Thinking Lab (1BIDTL158)
-            </span>
-            <span>S.E.A. College of Engineering &amp; Technology, Bengaluru</span>
-          </div>
-        </footer>
       </div>
     </div>
   );

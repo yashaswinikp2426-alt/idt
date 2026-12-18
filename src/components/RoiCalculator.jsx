@@ -69,16 +69,16 @@ export default function RoiCalculator() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div className="navy-instrument rounded-2xl p-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-[11px] font-mono uppercase tracking-wider text-amber-300">
+          <div className="inline-flex items-center gap-2 rounded-full border border-sky-400/35 bg-sky-500/15 px-3 py-1 text-[11px] font-mono uppercase tracking-wider text-sky-300">
             <Calculator className="h-3.5 w-3.5" />
             Techno-Economic Retrofit Model
           </div>
           <h1 className="mt-2 font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">
             BESCOM Corridor ROI &amp; Payback Calculator
           </h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-1 text-sm text-slate-300">
             Model deployment economics at <span className="font-mono text-amber-300">₹435/pole</span> retrofit cost across urban arterial corridors.
           </p>
         </div>
@@ -101,8 +101,8 @@ export default function RoiCalculator() {
                 }}
                 className={`rounded-xl px-3 py-2 text-xs font-mono border transition-all ${
                   active
-                    ? 'border-amber-400 bg-amber-500/20 text-amber-200'
-                    : 'border-slate-800 bg-slate-900/75 text-slate-300 hover:border-slate-700'
+                    ? 'border-blue-400 bg-[#1D63ED] text-white'
+                    : 'border-white/15 bg-[#061026] text-slate-300 hover:border-white/35'
                 }`}
               >
                 {preset.label}
@@ -115,21 +115,23 @@ export default function RoiCalculator() {
       {/* Main Grid: Sliders + Live Output Cards */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Input Parameters Card */}
-        <div className="lg:col-span-5 glass-card rounded-3xl p-6 space-y-6">
+        <div className="lg:col-span-5 surface-card rounded-3xl p-6 space-y-6">
           <div>
-            <h2 className="font-display text-lg font-bold text-white">Corridor Parameters</h2>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <h2 className="font-display text-lg font-bold">Corridor Parameters</h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               Adjust scale, luminaire wattage, and BESCOM energy tariff.
             </p>
           </div>
 
           {/* Slider 1: Number of Poles */}
-          <div className="rounded-2xl border border-slate-800 bg-slate-950/70 p-4">
+          <div className="surface-subcard rounded-2xl p-4">
             <div className="flex items-center justify-between mb-2">
-              <label htmlFor="roi-poles" className="text-xs font-mono uppercase text-slate-300">
+              <label htmlFor="roi-poles" className="text-xs font-mono uppercase text-slate-600 dark:text-slate-300">
                 Number of Street Poles
               </label>
-              <span className="font-mono text-lg font-bold text-amber-300">{poles} Poles</span>
+              <span className="font-mono text-lg font-bold text-amber-600 dark:text-amber-300 tabular-nums">
+                {poles} Poles
+              </span>
             </div>
             <input
               id="roi-poles"
@@ -149,12 +151,14 @@ export default function RoiCalculator() {
           </div>
 
           {/* Slider 2: Lamp Wattage */}
-          <div className="rounded-2xl border border-slate-800 bg-slate-950/70 p-4">
+          <div className="surface-subcard rounded-2xl p-4">
             <div className="flex items-center justify-between mb-2">
-              <label htmlFor="roi-wattage" className="text-xs font-mono uppercase text-slate-300">
+              <label htmlFor="roi-wattage" className="text-xs font-mono uppercase text-slate-600 dark:text-slate-300">
                 Lamp Wattage (Per Pole)
               </label>
-              <span className="font-mono text-lg font-bold text-emerald-300">{wattage} W</span>
+              <span className="font-mono text-lg font-bold text-emerald-600 dark:text-emerald-300 tabular-nums">
+                {wattage} W
+              </span>
             </div>
             <input
               id="roi-wattage"
@@ -174,12 +178,14 @@ export default function RoiCalculator() {
           </div>
 
           {/* Slider 3: Electricity Tariff */}
-          <div className="rounded-2xl border border-slate-800 bg-slate-950/70 p-4">
+          <div className="surface-subcard rounded-2xl p-4">
             <div className="flex items-center justify-between mb-2">
-              <label htmlFor="roi-tariff" className="text-xs font-mono uppercase text-slate-300">
+              <label htmlFor="roi-tariff" className="text-xs font-mono uppercase text-slate-600 dark:text-slate-300">
                 Electricity Tariff
               </label>
-              <span className="font-mono text-lg font-bold text-sky-300">₹{tariff} / kWh</span>
+              <span className="font-mono text-lg font-bold text-blue-600 dark:text-sky-300 tabular-nums">
+                ₹{tariff} / kWh
+              </span>
             </div>
             <input
               id="roi-tariff"
@@ -203,55 +209,55 @@ export default function RoiCalculator() {
         <div className="lg:col-span-7 space-y-6">
           {/* 4 Live Computed Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="glass-card-emerald rounded-2xl p-5">
-              <div className="flex items-center justify-between text-xs font-mono text-emerald-300">
+            <div className="surface-card rounded-2xl border-emerald-300 dark:border-emerald-500/35 p-5">
+              <div className="flex items-center justify-between text-xs font-mono font-semibold text-emerald-700 dark:text-emerald-300">
                 <span>ANNUAL ELECTRICITY SAVINGS</span>
                 <IndianRupee className="h-4 w-4" />
               </div>
-              <div className="mt-2 font-display text-3xl font-bold text-white">
+              <div className="mt-2 font-display text-3xl font-bold tabular-nums">
                 {formatInr(metrics.annualSavingsInr)}
-                <span className="text-sm font-normal text-emerald-300"> / yr</span>
+                <span className="text-sm font-normal text-emerald-600 dark:text-emerald-300"> / yr</span>
               </div>
-              <div className="mt-1.5 text-xs font-mono text-slate-400">
+              <div className="mt-1.5 text-xs font-mono text-slate-500 dark:text-slate-400 tabular-nums">
                 {Math.round(metrics.annualSavedKwh).toLocaleString('en-IN')} kWh saved annually
               </div>
             </div>
 
-            <div className="glass-card-amber rounded-2xl p-5">
-              <div className="flex items-center justify-between text-xs font-mono text-amber-300">
+            <div className="surface-card rounded-2xl border-amber-300 dark:border-amber-500/35 p-5">
+              <div className="flex items-center justify-between text-xs font-mono font-semibold text-amber-700 dark:text-amber-300">
                 <span>RETROFIT CAPEX &amp; PAYBACK</span>
                 <Clock className="h-4 w-4" />
               </div>
-              <div className="mt-2 font-display text-3xl font-bold text-white">
+              <div className="mt-2 font-display text-3xl font-bold tabular-nums">
                 {metrics.paybackMonths} Months
               </div>
-              <div className="mt-1.5 text-xs font-mono text-slate-300">
+              <div className="mt-1.5 text-xs font-mono text-slate-600 dark:text-slate-300 tabular-nums">
                 Capex: {formatInr(metrics.totalCapex)} (~{metrics.paybackDays} days breakeven)
               </div>
             </div>
 
-            <div className="glass-card rounded-2xl p-5">
-              <div className="flex items-center justify-between text-xs font-mono text-sky-300">
+            <div className="surface-card rounded-2xl p-5">
+              <div className="flex items-center justify-between text-xs font-mono font-semibold text-blue-600 dark:text-sky-300">
                 <span>5-YEAR NET ROI GAIN</span>
                 <TrendingUp className="h-4 w-4" />
               </div>
-              <div className="mt-2 font-display text-3xl font-bold text-white">
+              <div className="mt-2 font-display text-3xl font-bold tabular-nums">
                 {formatInr(metrics.fiveYearNetSavings)}
               </div>
-              <div className="mt-1.5 text-xs font-mono text-slate-400">
+              <div className="mt-1.5 text-xs font-mono text-slate-500 dark:text-slate-400">
                 After deducting ₹435/pole hardware cost
               </div>
             </div>
 
-            <div className="glass-card rounded-2xl p-5">
-              <div className="flex items-center justify-between text-xs font-mono text-emerald-300">
+            <div className="surface-card rounded-2xl p-5">
+              <div className="flex items-center justify-between text-xs font-mono font-semibold text-emerald-700 dark:text-emerald-300">
                 <span>ANNUAL CO₂ REDUCTION</span>
                 <Leaf className="h-4 w-4" />
               </div>
-              <div className="mt-2 font-display text-3xl font-bold text-white">
+              <div className="mt-2 font-display text-3xl font-bold tabular-nums">
                 {metrics.co2TonnesPerYear.toFixed(1)} Tonnes
               </div>
-              <div className="mt-1.5 text-xs font-mono text-slate-400">
+              <div className="mt-1.5 text-xs font-mono text-slate-500 dark:text-slate-400">
                 CEA India Grid factor (0.82 kg CO₂/kWh)
               </div>
             </div>
@@ -260,66 +266,72 @@ export default function RoiCalculator() {
           {/* Daily Load Comparison + BOM Breakdown */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Daily Energy Breakdown */}
-            <div className="glass-card rounded-2xl p-5">
-              <div className="flex items-center gap-2 text-xs font-mono uppercase text-amber-300 mb-3">
+            <div className="surface-card rounded-2xl p-5">
+              <div className="flex items-center gap-2 text-xs font-mono font-semibold uppercase text-amber-700 dark:text-amber-300 mb-3">
                 <Zap className="h-4 w-4" />
                 Daily Energy Profile (12h Night)
               </div>
               <div className="space-y-3">
                 <div>
                   <div className="flex justify-between text-xs font-mono mb-1">
-                    <span className="text-slate-300">Manual Switching</span>
-                    <span className="text-rose-300">{metrics.manualDailyKwh.toFixed(1)} kWh</span>
+                    <span className="text-slate-600 dark:text-slate-300">Manual Switching</span>
+                    <span className="text-rose-600 dark:text-rose-300 font-semibold tabular-nums">
+                      {metrics.manualDailyKwh.toFixed(1)} kWh
+                    </span>
                   </div>
-                  <div className="h-2.5 rounded-full bg-slate-900 overflow-hidden">
-                    <div className="h-full w-full bg-rose-500/80 rounded-full" />
-                  </div>
-                </div>
-
-                <div>
-                  <div className="flex justify-between text-xs font-mono mb-1">
-                    <span className="text-slate-300">LDR-Only Dusk-Dawn</span>
-                    <span className="text-amber-300">{metrics.ldrOnlyDailyKwh.toFixed(1)} kWh</span>
-                  </div>
-                  <div className="h-2.5 rounded-full bg-slate-900 overflow-hidden">
-                    <div className="h-full w-3/4 bg-amber-500/80 rounded-full" />
+                  <div className="h-2.5 rounded-full bg-slate-200 dark:bg-slate-900 overflow-hidden">
+                    <div className="h-full w-full bg-rose-500 rounded-full" />
                   </div>
                 </div>
 
                 <div>
                   <div className="flex justify-between text-xs font-mono mb-1">
-                    <span className="text-white font-semibold">LUMINA Dual LDR+PIR</span>
-                    <span className="text-emerald-300 font-bold">
+                    <span className="text-slate-600 dark:text-slate-300">LDR-Only Dusk-Dawn</span>
+                    <span className="text-amber-600 dark:text-amber-300 font-semibold tabular-nums">
+                      {metrics.ldrOnlyDailyKwh.toFixed(1)} kWh
+                    </span>
+                  </div>
+                  <div className="h-2.5 rounded-full bg-slate-200 dark:bg-slate-900 overflow-hidden">
+                    <div className="h-full w-3/4 bg-amber-500 rounded-full" />
+                  </div>
+                </div>
+
+                <div>
+                  <div className="flex justify-between text-xs font-mono mb-1">
+                    <span className="font-semibold">LUMINA Dual LDR+PIR</span>
+                    <span className="text-emerald-600 dark:text-emerald-300 font-bold tabular-nums">
                       {metrics.luminaDailyKwh.toFixed(1)} kWh
                     </span>
                   </div>
-                  <div className="h-2.5 rounded-full bg-slate-900 overflow-hidden">
-                    <div className="h-full w-[35%] bg-emerald-400 rounded-full" />
+                  <div className="h-2.5 rounded-full bg-slate-200 dark:bg-slate-900 overflow-hidden">
+                    <div className="h-full w-[35%] bg-emerald-500 rounded-full" />
                   </div>
                 </div>
               </div>
             </div>
 
             {/* Hardware BOM per Pole */}
-            <div className="glass-card rounded-2xl p-5">
-              <div className="flex items-center justify-between text-xs font-mono uppercase text-emerald-300 mb-3">
+            <div className="surface-card rounded-2xl p-5">
+              <div className="flex items-center justify-between text-xs font-mono font-semibold uppercase text-emerald-700 dark:text-emerald-300 mb-3">
                 <span className="flex items-center gap-1.5">
                   <Wrench className="h-3.5 w-3.5" />
                   Hardware BOM / Pole
                 </span>
-                <span className="font-bold text-white">₹435 Total</span>
+                <span className="font-bold text-slate-900 dark:text-white">₹435 Total</span>
               </div>
               <ul className="space-y-2">
                 {BOM_ITEMS.map((item) => (
                   <li
                     key={item.part}
-                    className="flex items-center justify-between gap-2 text-xs border-b border-slate-800/70 pb-1.5 last:border-none last:pb-0"
+                    className="flex items-center justify-between gap-2 text-xs border-b border-slate-200 dark:border-slate-800/70 pb-1.5 last:border-none last:pb-0"
                   >
-                    <span className="text-slate-300 flex items-center gap-1.5">
-                      <CheckCircle2 className="h-3 w-3 text-emerald-400 shrink-0" />
+                    <span className="text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+                      <CheckCircle2 className="h-3 w-3 text-emerald-500 shrink-0" />
                       {item.part}
                     </span>
-                    <span className="font-mono text-amber-300 shrink-0">₹{item.cost}</span>
+                    <span className="font-mono font-semibold text-amber-700 dark:text-amber-300 shrink-0">
+                      ₹{item.cost}
+                    </span>
                   </li>
                 ))}
               </ul>

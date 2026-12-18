@@ -1,8 +1,15 @@
+import heroStreetlightImg from '../assets/images/hero_smart_streetlight_1797608503318.jpg';
+import heroDaylightImg from '../assets/images/hero_daylight_corridor_1797612659712.jpg';
+import fieldVisitImg from '../assets/images/field_visit_survey_1797608503038.jpg';
+import prototypeRigImg from '../assets/images/prototype_arduino_rig_1797608503001.jpg';
+import prototypeBenchImg from '../assets/images/prototype_testing_bench_1797608504815.jpg';
+
 export const PROJECT_ASSETS = {
-  heroStreetlight: '/src/assets/images/hero_smart_streetlight_1797608503318.jpg',
-  fieldVisit: '/src/assets/images/field_visit_survey_1797608503038.jpg',
-  prototypeRig: '/src/assets/images/prototype_arduino_rig_1797608503001.jpg',
-  prototypeBench: '/src/assets/images/prototype_testing_bench_1797608504815.jpg',
+  heroStreetlight: heroStreetlightImg,
+  heroDaylight: heroDaylightImg,
+  fieldVisit: fieldVisitImg,
+  prototypeRig: prototypeRigImg,
+  prototypeBench: prototypeBenchImg,
 };
 
 export const PROJECT_INFO = {
@@ -22,7 +29,8 @@ export const PROJECT_INFO = {
 };
 
 export const DEFAULT_SETTINGS = {
-  theme: 'obsidian-navy', // 'obsidian-navy' | 'midnight-cyan' | 'daylight-slate'
+  theme: 'clay-light', // 'clay-light' | 'hybrid-navy' | 'obsidian-navy'
+  themeVersion: 2,
   simSpeed: 1, // 0.5 | 1 | 2 | 5
   defaultScenario: 'dusk', // 'daylight' | 'dusk' | 'night' | 'transition'
   dayThreshold: 750,

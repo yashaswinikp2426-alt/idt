@@ -91,38 +91,39 @@ export default function SettingsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="glass-card-cyan rounded-2xl p-6">
-        <div className="text-xs font-mono text-cyan-300">PLATFORM &amp; SIMULATOR CONFIGURATION</div>
-        <h1 className="mt-1 font-display text-2xl sm:text-3xl font-bold">System Settings</h1>
+      <div className="navy-instrument rounded-2xl p-6">
+        <div className="text-xs font-mono text-sky-300">PLATFORM &amp; SIMULATOR CONFIGURATION</div>
+        <h1 className="mt-1 font-display text-2xl sm:text-3xl font-bold text-white">System Settings</h1>
         <p className="mt-1 text-sm text-slate-300">
           Customize theme, simulation speed, ADC hysteresis thresholds, stability delay, and local browser persistence.
         </p>
       </div>
 
       <form onSubmit={handleSave} className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Theme & Speed */}
-        <div className="lg:col-span-6 glass-card rounded-2xl p-6 space-y-5">
+        <div className="lg:col-span-6 surface-card rounded-2xl p-6 space-y-5">
           <h2 className="font-display text-lg font-bold flex items-center gap-2">
-            <Settings className="h-4 w-4 text-cyan-400" />
+            <Settings className="h-4 w-4 text-blue-600 dark:text-sky-400" />
             <span>Appearance &amp; Simulation Timing</span>
           </h2>
 
           <div>
-            <label className="block text-xs text-slate-300 mb-2">Application Theme</label>
+            <label className="block text-xs text-slate-600 dark:text-slate-300 mb-2">
+              Application Theme
+            </label>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               {[
-                { id: 'obsidian-navy', label: 'Obsidian Navy', sub: 'Default Dark' },
-                { id: 'midnight-cyan', label: 'Midnight Cyan', sub: 'High-Glow Dark' },
-                { id: 'daylight-slate', label: 'Daylight Slate', sub: 'Light Mode' },
+                { id: 'clay-light', label: 'Clay Daylight', sub: 'Light Clay UI (Default)' },
+                { id: 'hybrid-navy', label: 'Daylight + Navy', sub: 'Light Canvas + Navy Rail' },
+                { id: 'obsidian-navy', label: 'Dark Slate', sub: 'Full Dark Clay' },
               ].map((opt) => (
                 <button
                   key={opt.id}
                   type="button"
                   onClick={() => setTheme(opt.id)}
-                  className={`rounded-xl border p-3 text-left transition-colors ${
+                  className={`rounded-2xl border p-3 text-left transition-colors ${
                     theme === opt.id
-                      ? 'border-cyan-400 bg-cyan-500/15 text-white'
-                      : 'border-slate-700/80 bg-slate-950/60 text-slate-400 hover:text-white'
+                      ? 'border-blue-500 bg-blue-50 text-blue-900 dark:bg-blue-500/15 dark:text-white'
+                      : 'surface-subcard hover:border-blue-400/60'
                   }`}
                 >
                   <div className="text-xs font-semibold">{opt.label}</div>
@@ -134,14 +135,14 @@ export default function SettingsPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="sim-speed" className="block text-xs text-slate-300 mb-1.5">
+              <label htmlFor="sim-speed" className="block text-xs text-slate-600 dark:text-slate-300 mb-1.5">
                 Simulation Speed Multiplier
               </label>
               <select
                 id="sim-speed"
                 value={simSpeed}
                 onChange={(e) => setSimSpeed(Number(e.target.value))}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm font-mono text-white focus:border-cyan-400 focus:outline-none"
+                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2.5 text-sm font-mono focus:border-blue-500 focus:outline-none"
               >
                 <option value={0.5}>0.5x (Slow Inspection)</option>
                 <option value={1}>1.0x (Real-Time 3s)</option>
@@ -151,14 +152,14 @@ export default function SettingsPage() {
             </div>
 
             <div>
-              <label htmlFor="default-scenario" className="block text-xs text-slate-300 mb-1.5">
+              <label htmlFor="default-scenario" className="block text-xs text-slate-600 dark:text-slate-300 mb-1.5">
                 Default Operating Scenario
               </label>
               <select
                 id="default-scenario"
                 value={defaultScenario}
                 onChange={(e) => setDefaultScenario(e.target.value)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white focus:border-cyan-400 focus:outline-none"
+                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2.5 text-sm focus:border-blue-500 focus:outline-none"
               >
                 <option value="daylight">Daylight (&gt;750 ADC)</option>
                 <option value="dusk">Dusk (&lt;400 ADC)</option>
@@ -169,16 +170,15 @@ export default function SettingsPage() {
           </div>
         </div>
 
-        {/* Thresholds & Delay */}
-        <div className="lg:col-span-6 glass-card rounded-2xl p-6 space-y-5">
+        <div className="lg:col-span-6 surface-card rounded-2xl p-6 space-y-5">
           <h2 className="font-display text-lg font-bold flex items-center gap-2">
-            <Sliders className="h-4 w-4 text-cyan-400" />
+            <Sliders className="h-4 w-4 text-blue-600 dark:text-sky-400" />
             <span>Prototype Thresholds &amp; Delay Configuration</span>
           </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label htmlFor="night-thresh" className="block text-xs text-slate-300 mb-1.5">
+              <label htmlFor="night-thresh" className="block text-xs text-slate-600 dark:text-slate-300 mb-1.5">
                 Night / Dusk ON (&lt; ADC)
               </label>
               <input
@@ -186,12 +186,12 @@ export default function SettingsPage() {
                 type="number"
                 value={nightThreshold}
                 onChange={(e) => setNightThreshold(e.target.value)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm font-mono text-white focus:border-cyan-400 focus:outline-none"
+                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2.5 text-sm font-mono focus:border-blue-500 focus:outline-none"
               />
             </div>
 
             <div>
-              <label htmlFor="day-thresh" className="block text-xs text-slate-300 mb-1.5">
+              <label htmlFor="day-thresh" className="block text-xs text-slate-600 dark:text-slate-300 mb-1.5">
                 Daylight OFF (&gt; ADC)
               </label>
               <input
@@ -199,12 +199,12 @@ export default function SettingsPage() {
                 type="number"
                 value={dayThreshold}
                 onChange={(e) => setDayThreshold(e.target.value)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm font-mono text-white focus:border-cyan-400 focus:outline-none"
+                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2.5 text-sm font-mono focus:border-blue-500 focus:outline-none"
               />
             </div>
 
             <div>
-              <label htmlFor="delay-sec" className="block text-xs text-slate-300 mb-1.5">
+              <label htmlFor="delay-sec" className="block text-xs text-slate-600 dark:text-slate-300 mb-1.5">
                 Stability Delay (sec)
               </label>
               <input
@@ -213,18 +213,18 @@ export default function SettingsPage() {
                 step="0.5"
                 value={stabilityDelaySec}
                 onChange={(e) => setStabilityDelaySec(e.target.value)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm font-mono text-white focus:border-cyan-400 focus:outline-none"
+                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2.5 text-sm font-mono focus:border-blue-500 focus:outline-none"
               />
             </div>
           </div>
 
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-slate-500 dark:text-slate-400">
             Documented prototype baseline: Night &lt; 400 ADC (Relay ON), Day &gt; 750 ADC (Relay OFF), 400–750 ADC hysteresis hold, and 3.0-second stability delay.
           </p>
 
-          {error && <p className="text-xs text-rose-400">{error}</p>}
+          {error && <p className="text-xs text-rose-600 dark:text-rose-400">{error}</p>}
           {savedNotice && (
-            <p className="text-xs text-emerald-400 flex items-center gap-1.5">
+            <p className="text-xs text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5 font-medium">
               <CheckCircle2 className="h-3.5 w-3.5" />
               <span>{savedNotice}</span>
             </p>
@@ -233,7 +233,7 @@ export default function SettingsPage() {
           <div className="flex justify-end">
             <button
               type="submit"
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-semibold px-5 py-2.5 text-xs"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#1D63ED] hover:bg-blue-500 text-white font-semibold px-5 py-2.5 text-xs"
             >
               <Save className="h-3.5 w-3.5" />
               <span>Save Configuration</span>
@@ -242,11 +242,10 @@ export default function SettingsPage() {
         </div>
       </form>
 
-      {/* Data Management & Project Info */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-6 glass-card rounded-2xl p-6 space-y-4">
+        <div className="lg:col-span-6 surface-card rounded-2xl p-6 space-y-4">
           <h2 className="font-display text-lg font-bold">Data Management</h2>
-          <p className="text-xs text-slate-400 leading-relaxed">
+          <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
             Simulation logs, custom test cycles, fault tickets, and settings are stored locally in IndexedDB and localStorage.
           </p>
 
@@ -254,16 +253,16 @@ export default function SettingsPage() {
             <button
               type="button"
               onClick={handleExportJsonBackup}
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-700 hover:border-cyan-400/50 px-4 py-2.5 text-xs font-medium text-slate-200"
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-300 dark:border-slate-700 hover:border-blue-500 px-4 py-2.5 text-xs font-semibold"
             >
-              <Download className="h-4 w-4 text-cyan-400" />
+              <Download className="h-4 w-4 text-blue-600 dark:text-sky-400" />
               <span>Export JSON Backup</span>
             </button>
 
             <button
               type="button"
               onClick={() => setConfirmReset(true)}
-              className="inline-flex items-center gap-2 rounded-xl border border-rose-500/40 bg-rose-500/10 hover:bg-rose-500/20 px-4 py-2.5 text-xs font-medium text-rose-200"
+              className="inline-flex items-center gap-2 rounded-xl border border-rose-300 bg-rose-50 hover:bg-rose-100 dark:border-rose-500/40 dark:bg-rose-500/10 dark:hover:bg-rose-500/20 px-4 py-2.5 text-xs font-semibold text-rose-700 dark:text-rose-200"
             >
               <RotateCcw className="h-4 w-4" />
               <span>Reset All Simulation Data</span>
@@ -271,22 +270,22 @@ export default function SettingsPage() {
           </div>
 
           {confirmReset && (
-            <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 p-4 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="text-rose-100">
+            <div className="rounded-xl border border-rose-300 bg-rose-50 dark:border-rose-500/40 dark:bg-rose-500/10 p-4 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="text-rose-800 dark:text-rose-100 font-medium">
                 Reset all persisted logs, custom tests, and settings to defaults?
               </span>
               <div className="flex gap-2">
                 <button
                   type="button"
                   onClick={() => setConfirmReset(false)}
-                  className="rounded-lg border border-slate-600 px-3 py-1 text-slate-200"
+                  className="rounded-lg border border-slate-300 dark:border-slate-600 px-3 py-1"
                 >
                   Cancel
                 </button>
                 <button
                   type="button"
                   onClick={handleResetConfirm}
-                  className="rounded-lg bg-rose-500 px-3 py-1 font-semibold text-white"
+                  className="rounded-lg bg-rose-600 px-3 py-1 font-semibold text-white"
                 >
                   Confirm Reset
                 </button>
@@ -295,30 +294,30 @@ export default function SettingsPage() {
           )}
         </div>
 
-        <div className="lg:col-span-6 glass-card rounded-2xl p-6 space-y-2.5 text-xs">
+        <div className="lg:col-span-6 surface-card rounded-2xl p-6 space-y-2.5 text-xs">
           <h2 className="font-display text-lg font-bold">Project Information</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
             <div>
-              <span className="text-slate-400">Product:</span>{' '}
-              <strong className="text-white">{PROJECT_INFO.productName}</strong>
+              <span className="text-slate-500 dark:text-slate-400">Product:</span>{' '}
+              <strong>{PROJECT_INFO.productName}</strong>
             </div>
             <div>
-              <span className="text-slate-400">Project:</span>{' '}
-              <strong className="text-white">{PROJECT_INFO.projectTitle}</strong>
+              <span className="text-slate-500 dark:text-slate-400">Project:</span>{' '}
+              <strong>{PROJECT_INFO.projectTitle}</strong>
             </div>
             <div>
-              <span className="text-slate-400">Lab Course:</span>{' '}
-              <strong className="text-cyan-300">{PROJECT_INFO.courseCode}</strong>
+              <span className="text-slate-500 dark:text-slate-400">Lab Course:</span>{' '}
+              <strong className="text-blue-600 dark:text-sky-300">{PROJECT_INFO.courseCode}</strong>
             </div>
             <div>
-              <span className="text-slate-400">University:</span>{' '}
-              <strong className="text-white">{PROJECT_INFO.university}</strong>
+              <span className="text-slate-500 dark:text-slate-400">University:</span>{' '}
+              <strong>{PROJECT_INFO.university}</strong>
             </div>
             <div className="sm:col-span-2">
-              <span className="text-slate-400">Institution:</span>{' '}
-              <strong className="text-white">{PROJECT_INFO.institution}</strong>
+              <span className="text-slate-500 dark:text-slate-400">Institution:</span>{' '}
+              <strong>{PROJECT_INFO.institution}</strong>
             </div>
-            <div className="sm:col-span-2 pt-2 border-t border-slate-800/80 text-slate-400">
+            <div className="sm:col-span-2 pt-2 border-t border-slate-200 dark:border-slate-800/80 text-slate-500 dark:text-slate-400">
               Software-Only Demonstration: Simulated hardware telemetry is clearly tagged and never misrepresented as live physical Arduino measurements.
             </div>
           </div>

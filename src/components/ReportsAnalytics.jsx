@@ -433,12 +433,12 @@ export default function ReportsAnalytics() {
   return (
     <div className="space-y-6">
       {/* Header + Export Actions */}
-      <div className="glass-card-cyan rounded-2xl p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 print-surface">
+      <div className="navy-instrument rounded-2xl p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 print-surface">
         <div>
-          <div className="text-xs font-mono text-cyan-300">
+          <div className="text-xs font-mono text-sky-300">
             FACULTY EVALUATION DOSSIER · {PROJECT_INFO.courseCode}
           </div>
-          <h1 className="mt-1 font-display text-2xl sm:text-3xl font-bold">
+          <h1 className="mt-1 font-display text-2xl sm:text-3xl font-bold text-white">
             Reports &amp; Analytics
           </h1>
           <p className="mt-1 text-sm text-slate-300">
@@ -450,16 +450,16 @@ export default function ReportsAnalytics() {
           <button
             type="button"
             onClick={handleExportTestsCsv}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900 hover:border-cyan-400/50 px-3.5 py-2.5 text-xs font-medium text-slate-200 whitespace-nowrap"
+            className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-[#061026] hover:border-sky-400/60 px-3.5 py-2.5 text-xs font-medium text-slate-200 whitespace-nowrap"
           >
-            <Download className="h-3.5 w-3.5 text-cyan-400" />
+            <Download className="h-3.5 w-3.5 text-sky-400" />
             <span>Export Test Results CSV</span>
           </button>
 
           <button
             type="button"
             onClick={handleExportTelemetryCsv}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900 hover:border-cyan-400/50 px-3.5 py-2.5 text-xs font-medium text-slate-200 whitespace-nowrap"
+            className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-[#061026] hover:border-emerald-400/60 px-3.5 py-2.5 text-xs font-medium text-slate-200 whitespace-nowrap"
           >
             <Download className="h-3.5 w-3.5 text-emerald-400" />
             <span>Export Telemetry CSV</span>
@@ -469,7 +469,7 @@ export default function ReportsAnalytics() {
             type="button"
             disabled={generatingPdf}
             onClick={handleGeneratePdf}
-            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 disabled:opacity-50 text-white font-semibold px-4 py-2.5 text-xs whitespace-nowrap"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#1D63ED] hover:bg-blue-500 disabled:opacity-50 text-white font-semibold px-4 py-2.5 text-xs whitespace-nowrap"
           >
             <FileDown className="h-4 w-4" />
             <span>{generatingPdf ? 'Building PDF...' : 'Generate PDF Project Report'}</span>
@@ -478,7 +478,7 @@ export default function ReportsAnalytics() {
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900 hover:border-slate-500 px-3.5 py-2.5 text-xs font-medium text-slate-200 whitespace-nowrap"
+            className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-[#061026] hover:border-white/35 px-3.5 py-2.5 text-xs font-medium text-slate-200 whitespace-nowrap"
           >
             <Printer className="h-3.5 w-3.5" />
             <span>Print Report</span>
@@ -487,66 +487,71 @@ export default function ReportsAnalytics() {
       </div>
 
       {pdfMessage && (
-        <div className="no-print rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-4 py-2.5 text-xs text-emerald-200">
+        <div className="no-print rounded-xl border border-emerald-300 bg-emerald-50 dark:border-emerald-500/35 dark:bg-emerald-500/10 px-4 py-2.5 text-xs font-medium text-emerald-800 dark:text-emerald-200">
           {pdfMessage}
         </div>
       )}
 
       {/* Academic Report Overview & Performance Analytics */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-7 glass-card rounded-2xl p-6 space-y-4 print-surface">
+        <div className="lg:col-span-7 surface-card rounded-2xl p-6 space-y-4 print-surface">
           <h2 className="font-display text-lg font-bold flex items-center gap-2">
-            <FileText className="h-4 w-4 text-cyan-400" />
+            <FileText className="h-4 w-4 text-blue-600 dark:text-sky-400" />
             <span>Project &amp; Institution Summary</span>
           </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-            <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
-              <div className="text-slate-400">Project Title</div>
-              <div className="mt-1 font-semibold text-white">{PROJECT_INFO.projectTitle}</div>
+            <div className="surface-subcard rounded-xl p-3">
+              <div className="text-slate-500 dark:text-slate-400">Project Title</div>
+              <div className="mt-1 font-semibold">{PROJECT_INFO.projectTitle}</div>
             </div>
-            <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
-              <div className="text-slate-400">Course &amp; University</div>
-              <div className="mt-1 font-semibold text-cyan-300">{PROJECT_INFO.courseCode}</div>
+            <div className="surface-subcard rounded-xl p-3">
+              <div className="text-slate-500 dark:text-slate-400">Course &amp; University</div>
+              <div className="mt-1 font-semibold text-blue-600 dark:text-sky-300">
+                {PROJECT_INFO.courseCode}
+              </div>
             </div>
-            <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
-              <div className="text-slate-400">Physical Prototype Chain</div>
-              <div className="mt-1 font-mono text-white">{PROJECT_INFO.prototypeArchitecture}</div>
+            <div className="surface-subcard rounded-xl p-3">
+              <div className="text-slate-500 dark:text-slate-400">Physical Prototype Chain</div>
+              <div className="mt-1 font-mono">{PROJECT_INFO.prototypeArchitecture}</div>
             </div>
-            <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
-              <div className="text-slate-400">Validation Summary</div>
-              <div className="mt-1 font-mono text-emerald-300 tabular-nums">
+            <div className="surface-subcard rounded-xl p-3">
+              <div className="text-slate-500 dark:text-slate-400">Validation Summary</div>
+              <div className="mt-1 font-mono font-semibold text-emerald-600 dark:text-emerald-300 tabular-nums">
                 {testStats.passed}/{testStats.total} Passed ({testStats.logbookCount} Logbook + {testStats.simCount} Sim)
               </div>
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-4 text-xs text-slate-300 space-y-1.5">
-            <div className="font-semibold text-white">Problem Statement (Stage 02 Define)</div>
+          <div className="surface-subcard rounded-xl p-4 text-xs text-slate-600 dark:text-slate-300 space-y-1.5">
+            <div className="font-semibold text-slate-900 dark:text-white">
+              Problem Statement (Stage 02 Define)
+            </div>
             <p>{PROBLEM_TREE.problemStatement}</p>
           </div>
         </div>
 
-        <div className="lg:col-span-5 glass-card rounded-2xl p-6 print-surface">
-          <div className="text-xs font-mono text-cyan-300">SIMULATED TELEMETRY DISTRIBUTION</div>
-          <h2 className="mt-0.5 font-display text-lg font-bold mb-3">
+        <div className="lg:col-span-5 navy-instrument rounded-2xl p-6 print-surface">
+          <div className="text-xs font-mono text-sky-300">SIMULATED TELEMETRY DISTRIBUTION</div>
+          <h2 className="mt-0.5 font-display text-lg font-bold text-white mb-3">
             Recorded ADC Samples by Zone
           </h2>
           <div className="h-52 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={telemetrySummary} margin={{ top: 10, right: 10, left: -16, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.12)" />
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.16)" />
                 <XAxis dataKey="label" stroke="#94a3b8" fontSize={11} />
                 <YAxis stroke="#94a3b8" fontSize={11} allowDecimals={false} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#070c1a',
-                    borderColor: 'rgba(34,211,238,0.3)',
+                    backgroundColor: '#07122b',
+                    borderColor: 'rgba(56,189,248,0.35)',
                     borderRadius: '12px',
                     fontSize: '12px',
+                    color: '#fff',
                   }}
                 />
-                <Bar dataKey="count" name="Samples" fill="#22d3ee" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="count" name="Samples" fill="#38bdf8" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -555,7 +560,7 @@ export default function ReportsAnalytics() {
 
       {/* Prototype Photos + BOM + Fault & Relay Summary */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-        <div className="glass-card rounded-2xl overflow-hidden print-surface">
+        <div className="surface-card rounded-2xl overflow-hidden print-surface">
           <img
             src={PROJECT_ASSETS.fieldVisit}
             alt="Field visit survey at Nandeshwara Layout and Swatantra Nagar"
@@ -563,12 +568,14 @@ export default function ReportsAnalytics() {
             className="h-44 w-full object-cover"
           />
           <div className="p-4 text-xs">
-            <div className="font-mono text-cyan-300">STAGE 01 · FIELD VISIT</div>
-            <div className="mt-1 font-semibold text-white">Nandeshwara Layout / Swatantra Nagar</div>
+            <div className="font-mono font-semibold text-blue-600 dark:text-sky-300">
+              STAGE 01 · FIELD VISIT
+            </div>
+            <div className="mt-1 font-semibold">Nandeshwara Layout / Swatantra Nagar</div>
           </div>
         </div>
 
-        <div className="glass-card rounded-2xl overflow-hidden print-surface">
+        <div className="surface-card rounded-2xl overflow-hidden print-surface">
           <img
             src={PROJECT_ASSETS.prototypeRig}
             alt="Arduino Uno prototype rig with LDR hood and 5V relay"
@@ -576,12 +583,14 @@ export default function ReportsAnalytics() {
             className="h-44 w-full object-cover"
           />
           <div className="p-4 text-xs">
-            <div className="font-mono text-emerald-300">STAGE 04 · PROTOTYPE BUILD</div>
-            <div className="mt-1 font-semibold text-white">Arduino + LDR Hood + Relay + Pole</div>
+            <div className="font-mono font-semibold text-emerald-600 dark:text-emerald-300">
+              STAGE 04 · PROTOTYPE BUILD
+            </div>
+            <div className="mt-1 font-semibold">Arduino + LDR Hood + Relay + Pole</div>
           </div>
         </div>
 
-        <div className="glass-card rounded-2xl overflow-hidden print-surface">
+        <div className="surface-card rounded-2xl overflow-hidden print-surface">
           <img
             src={PROJECT_ASSETS.prototypeBench}
             alt="Bench testing with multimeter and enclosed electronics base box"
@@ -589,55 +598,66 @@ export default function ReportsAnalytics() {
             className="h-44 w-full object-cover"
           />
           <div className="p-4 text-xs">
-            <div className="font-mono text-amber-300">STAGE 05 · BENCH VALIDATION</div>
-            <div className="mt-1 font-semibold text-white">Base Box &amp; Multimeter Calibration</div>
+            <div className="font-mono font-semibold text-amber-600 dark:text-amber-300">
+              STAGE 05 · BENCH VALIDATION
+            </div>
+            <div className="mt-1 font-semibold">Base Box &amp; Multimeter Calibration</div>
           </div>
         </div>
       </div>
 
       {/* Components, Ideation Summary & Fault History */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="glass-card rounded-2xl p-6 space-y-3 print-surface">
+        <div className="surface-card rounded-2xl p-6 space-y-3 print-surface">
           <h3 className="font-display text-base font-bold">Prototype Components &amp; Revisions</h3>
-          <ul className="space-y-2 text-xs text-slate-300">
+          <ul className="space-y-2 text-xs text-slate-600 dark:text-slate-300">
             {PROTOTYPE_COMPONENTS.map((c) => (
-              <li key={c.name} className="flex justify-between gap-2 border-b border-slate-800/70 pb-1.5">
-                <span className="font-medium text-white">{c.name}</span>
-                <span className="font-mono text-cyan-300 shrink-0">{c.pin}</span>
+              <li
+                key={c.name}
+                className="flex justify-between gap-2 border-b border-slate-200 dark:border-slate-800/70 pb-1.5"
+              >
+                <span className="font-medium text-slate-900 dark:text-white">{c.name}</span>
+                <span className="font-mono text-blue-600 dark:text-sky-300 shrink-0">{c.pin}</span>
               </li>
             ))}
           </ul>
-          <div className="pt-2 border-t border-slate-800/80 space-y-1.5">
-            <div className="text-[11px] font-mono text-slate-400">KEY REVISIONS</div>
+          <div className="pt-2 border-t border-slate-200 dark:border-slate-800/80 space-y-1.5">
+            <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+              KEY REVISIONS
+            </div>
             {PROTOTYPE_REVISIONS.map((rev) => (
-              <div key={rev.id} className="text-xs text-slate-300">
-                <span className="font-mono text-emerald-300 mr-1.5">{rev.id}:</span>
-                <strong className="text-white">{rev.title}</strong> — {rev.impact}
+              <div key={rev.id} className="text-xs text-slate-600 dark:text-slate-300">
+                <span className="font-mono font-semibold text-emerald-600 dark:text-emerald-300 mr-1.5">
+                  {rev.id}:
+                </span>
+                <strong className="text-slate-900 dark:text-white">{rev.title}</strong> — {rev.impact}
               </div>
             ))}
           </div>
         </div>
 
-        <div className="glass-card rounded-2xl p-6 space-y-3 print-surface">
+        <div className="surface-card rounded-2xl p-6 space-y-3 print-surface">
           <h3 className="font-display text-base font-bold">
             Relay Switches &amp; Conceptual Fault History
           </h3>
-          <div className="text-xs text-slate-400">
+          <div className="text-xs text-slate-500 dark:text-slate-400">
             {relayHistory.length} relay transitions logged · {tickets.length} fault tickets tracked
           </div>
           <div className="space-y-2 max-h-48 overflow-y-auto text-xs">
             {tickets.map((t) => (
               <div
                 key={t.id}
-                className="rounded-xl border border-slate-800 bg-slate-950/60 p-3 flex items-center justify-between gap-2"
+                className="surface-subcard rounded-xl p-3 flex items-center justify-between gap-2"
               >
                 <div>
-                  <div className="font-mono font-semibold text-white">
+                  <div className="font-mono font-semibold">
                     {t.id} · {t.poleId} — {t.type}
                   </div>
-                  <div className="text-slate-400">{t.notes}</div>
+                  <div className="text-slate-500 dark:text-slate-400">{t.notes}</div>
                 </div>
-                <span className="font-mono text-cyan-300 shrink-0">{t.status}</span>
+                <span className="font-mono font-semibold text-blue-600 dark:text-sky-300 shrink-0">
+                  {t.status}
+                </span>
               </div>
             ))}
           </div>

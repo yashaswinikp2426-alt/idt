@@ -13,10 +13,12 @@ import { useLumina } from '../context/LuminaContext';
 import { CORRIDOR_POLES, FAULT_TYPES, TECHNICIANS } from '../data/corridorData';
 
 const PRIORITY_STYLES = {
-  Critical: 'border-rose-500/50 bg-rose-500/15 text-rose-300',
-  High: 'border-amber-500/50 bg-amber-500/15 text-amber-300',
-  Medium: 'border-sky-500/50 bg-sky-500/15 text-sky-300',
-  Low: 'border-slate-600/50 bg-slate-800 text-slate-300',
+  Critical:
+    'border-rose-300 bg-rose-50 text-rose-700 dark:border-rose-500/50 dark:bg-rose-500/15 dark:text-rose-300',
+  High: 'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-500/50 dark:bg-amber-500/15 dark:text-amber-300',
+  Medium:
+    'border-blue-300 bg-blue-50 text-blue-700 dark:border-sky-500/50 dark:bg-sky-500/15 dark:text-sky-300',
+  Low: 'border-slate-300 bg-slate-100 text-slate-700 dark:border-slate-600/50 dark:bg-slate-800 dark:text-slate-300',
 };
 
 export default function FaultDispatch() {
@@ -63,13 +65,13 @@ export default function FaultDispatch() {
 
   return (
     <div className="space-y-6">
-      <div className="glass-card-cyan rounded-2xl p-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div className="navy-instrument rounded-2xl p-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
           <div className="text-xs font-mono text-rose-300 flex items-center gap-1.5">
             <ShieldAlert className="h-3.5 w-3.5" />
             <span>CONCEPTUAL FAULT MONITORING · SIMULATION</span>
           </div>
-          <h1 className="mt-1 font-display text-2xl sm:text-3xl font-bold tracking-tight">
+          <h1 className="mt-1 font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">
             Corridor Fault Dispatch &amp; Node Health
           </h1>
           <p className="mt-1 text-sm text-slate-300">
@@ -80,7 +82,7 @@ export default function FaultDispatch() {
         <button
           type="button"
           onClick={handleQuickFault}
-          className="inline-flex items-center gap-2 rounded-xl border border-rose-500/45 bg-rose-500/15 hover:bg-rose-500/25 px-4 py-2.5 text-xs font-mono font-semibold text-rose-200 whitespace-nowrap shrink-0 transition-all"
+          className="inline-flex items-center gap-2 rounded-xl border border-rose-400/50 bg-rose-500/20 hover:bg-rose-500/30 px-4 py-2.5 text-xs font-mono font-semibold text-rose-100 whitespace-nowrap shrink-0 transition-all"
         >
           <AlertTriangle className="h-4 w-4" />
           <span>Simulate Field Fault</span>
@@ -88,13 +90,13 @@ export default function FaultDispatch() {
       </div>
 
       {/* Live 6-Pole Health Matrix */}
-      <div className="glass-card rounded-2xl p-5">
+      <div className="surface-card rounded-2xl p-5">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <h2 className="font-display text-base font-bold flex items-center gap-2">
-            <MapPin className="h-4 w-4 text-cyan-400" />
+            <MapPin className="h-4 w-4 text-blue-600 dark:text-sky-400" />
             <span>Simulated Corridor Node Matrix ({onlineCount} / 6 Poles Online)</span>
           </h2>
-          <span className="text-xs font-mono text-slate-400">
+          <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
             Click a node to pre-select for dispatch
           </span>
         </div>
@@ -110,26 +112,32 @@ export default function FaultDispatch() {
                 onClick={() => setPoleId(pole.id)}
                 className={`rounded-xl border p-3.5 text-left transition-all ${
                   isFaulted
-                    ? 'border-rose-500/60 bg-rose-500/10'
+                    ? 'border-rose-300 bg-rose-50 dark:border-rose-500/60 dark:bg-rose-500/10'
                     : isSelected
-                    ? 'border-cyan-400/70 bg-cyan-500/10'
-                    : 'border-slate-800 bg-slate-950/70 hover:border-slate-700'
+                    ? 'border-blue-500 bg-blue-50 dark:border-sky-400/70 dark:bg-sky-500/10'
+                    : 'surface-subcard hover:border-blue-400'
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs font-bold text-white">{pole.id}</span>
+                  <span className="font-mono text-xs font-bold">{pole.id}</span>
                   <span
                     className={`font-mono text-[10px] font-semibold ${
-                      isFaulted ? 'text-rose-300' : 'text-emerald-400'
+                      isFaulted
+                        ? 'text-rose-600 dark:text-rose-300'
+                        : 'text-emerald-600 dark:text-emerald-400'
                     }`}
                   >
                     {isFaulted ? 'FAULT' : 'OK'}
                   </span>
                 </div>
-                <div className="mt-1.5 text-[11px] text-slate-300 truncate">{pole.name}</div>
+                <div className="mt-1.5 text-[11px] text-slate-600 dark:text-slate-300 truncate">
+                  {pole.name}
+                </div>
                 <div
                   className={`mt-2 text-[10px] font-mono font-semibold ${
-                    isFaulted ? 'text-rose-300' : 'text-emerald-400'
+                    isFaulted
+                      ? 'text-rose-600 dark:text-rose-300'
+                      : 'text-emerald-600 dark:text-emerald-400'
                   }`}
                 >
                   {isFaulted ? 'OFFLINE · FAULT' : 'ONLINE · NOMINAL'}
@@ -144,22 +152,24 @@ export default function FaultDispatch() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <form
           onSubmit={handleSubmit}
-          className="lg:col-span-5 glass-card rounded-2xl p-6 space-y-4 h-fit"
+          className="lg:col-span-5 surface-card rounded-2xl p-6 space-y-4 h-fit"
         >
-          <div className="flex items-center gap-2 text-cyan-300">
+          <div className="flex items-center gap-2 text-blue-600 dark:text-sky-300">
             <PlusCircle className="h-4 w-4" />
-            <h2 className="font-display text-lg font-bold text-white">Log Fault Ticket</h2>
+            <h2 className="font-display text-lg font-bold text-slate-900 dark:text-white">
+              Log Fault Ticket
+            </h2>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-[11px] font-mono text-slate-400 mb-1.5">
+              <label className="block text-[11px] font-mono text-slate-500 dark:text-slate-400 mb-1.5">
                 Target Pole
               </label>
               <select
                 value={poleId}
                 onChange={(e) => setPoleId(e.target.value)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm font-mono text-white focus:border-cyan-400 focus:outline-none"
+                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2.5 text-sm font-mono text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
               >
                 {CORRIDOR_POLES.map((p) => (
                   <option key={p.id} value={p.id}>
@@ -170,13 +180,13 @@ export default function FaultDispatch() {
             </div>
 
             <div>
-              <label className="block text-[11px] font-mono text-slate-400 mb-1.5">
+              <label className="block text-[11px] font-mono text-slate-500 dark:text-slate-400 mb-1.5">
                 Priority
               </label>
               <select
                 value={priority}
                 onChange={(e) => setPriority(e.target.value)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm font-mono text-white focus:border-cyan-400 focus:outline-none"
+                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2.5 text-sm font-mono text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
               >
                 <option value="Critical">Critical</option>
                 <option value="High">High</option>
@@ -186,13 +196,13 @@ export default function FaultDispatch() {
           </div>
 
           <div>
-            <label className="block text-[11px] font-mono text-slate-400 mb-1.5">
+            <label className="block text-[11px] font-mono text-slate-500 dark:text-slate-400 mb-1.5">
               Fault Classification
             </label>
             <select
               value={faultType}
               onChange={(e) => setFaultType(e.target.value)}
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white focus:border-cyan-400 focus:outline-none"
+              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2.5 text-sm text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
             >
               {FAULT_TYPES.map((t) => (
                 <option key={t} value={t}>
@@ -203,13 +213,13 @@ export default function FaultDispatch() {
           </div>
 
           <div>
-            <label className="block text-[11px] font-mono text-slate-400 mb-1.5">
+            <label className="block text-[11px] font-mono text-slate-500 dark:text-slate-400 mb-1.5">
               Assign Field Crew
             </label>
             <select
               value={assignedTo}
               onChange={(e) => setAssignedTo(e.target.value)}
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white focus:border-cyan-400 focus:outline-none"
+              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2.5 text-sm text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
             >
               {TECHNICIANS.map((tech) => (
                 <option key={tech} value={tech}>
@@ -220,7 +230,7 @@ export default function FaultDispatch() {
           </div>
 
           <div>
-            <label className="block text-[11px] font-mono text-slate-400 mb-1.5">
+            <label className="block text-[11px] font-mono text-slate-500 dark:text-slate-400 mb-1.5">
               Diagnostic Notes
             </label>
             <textarea
@@ -228,13 +238,13 @@ export default function FaultDispatch() {
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="e.g. Simulated relay thermal trip observed..."
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none"
+              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:border-blue-500 focus:outline-none"
             />
           </div>
 
           <button
             type="submit"
-            className="w-full flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-semibold py-3 px-4 transition-all"
+            className="w-full flex items-center justify-center gap-2 rounded-xl bg-[#1D63ED] hover:bg-blue-500 text-white font-semibold py-3 px-4 transition-all"
           >
             <Send className="h-4 w-4" />
             <span>Create Fault Ticket</span>
@@ -242,13 +252,13 @@ export default function FaultDispatch() {
         </form>
 
         {/* Ticket Queue */}
-        <div className="lg:col-span-7 glass-card rounded-2xl p-6">
+        <div className="lg:col-span-7 surface-card rounded-2xl p-6">
           <div className="flex items-center justify-between mb-4">
             <h2 className="font-display text-lg font-bold flex items-center gap-2">
-              <Wrench className="h-4 w-4 text-emerald-400" />
+              <Wrench className="h-4 w-4 text-emerald-500" />
               <span>Dispatch Queue &amp; Audit Log</span>
             </h2>
-            <span className="text-xs font-mono text-slate-400 tabular-nums">
+            <span className="text-xs font-mono text-slate-500 dark:text-slate-400 tabular-nums">
               {tickets.length} Total Tickets
             </span>
           </div>
@@ -263,16 +273,16 @@ export default function FaultDispatch() {
                   key={ticket.id}
                   className={`rounded-xl border p-4 transition-all ${
                     isResolved
-                      ? 'border-slate-800/80 bg-slate-950/45 opacity-80'
-                      : 'border-rose-500/35 bg-slate-950/85'
+                      ? 'surface-subcard opacity-85'
+                      : 'border-rose-300 bg-rose-50/70 dark:border-rose-500/35 dark:bg-rose-500/10'
                   }`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
-                      <span className="font-bold text-cyan-300">{ticket.id}</span>
-                      <span className="text-slate-600">·</span>
-                      <span className="font-semibold text-white">{ticket.poleId}</span>
-                      <span className="text-slate-600">·</span>
+                      <span className="font-bold text-blue-600 dark:text-sky-300">{ticket.id}</span>
+                      <span className="text-slate-400">·</span>
+                      <span className="font-semibold">{ticket.poleId}</span>
+                      <span className="text-slate-400">·</span>
                       <span
                         className={`rounded px-2 py-0.5 text-[10px] border ${
                           PRIORITY_STYLES[ticket.priority] || PRIORITY_STYLES.Medium
@@ -285,10 +295,10 @@ export default function FaultDispatch() {
                     <span
                       className={`inline-flex items-center gap-1.5 text-xs font-mono font-semibold ${
                         isResolved
-                          ? 'text-emerald-300'
+                          ? 'text-emerald-600 dark:text-emerald-300'
                           : isDispatched
-                          ? 'text-amber-300'
-                          : 'text-rose-300'
+                          ? 'text-amber-600 dark:text-amber-300'
+                          : 'text-rose-600 dark:text-rose-300'
                       }`}
                     >
                       {isResolved ? (
@@ -302,12 +312,12 @@ export default function FaultDispatch() {
                     </span>
                   </div>
 
-                  <h3 className="mt-2 text-sm font-semibold text-white">{ticket.type}</h3>
-                  <p className="mt-1 text-xs text-slate-400">{ticket.notes}</p>
+                  <h3 className="mt-2 text-sm font-semibold">{ticket.type}</h3>
+                  <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">{ticket.notes}</p>
 
-                  <div className="mt-3 pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
-                    <div className="text-[11px] font-mono text-slate-400">
-                      Crew: <span className="text-slate-200">{ticket.assignedTo}</span> ·{' '}
+                  <div className="mt-3 pt-3 border-t border-slate-200 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
+                    <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                      Crew: <span className="text-slate-700 dark:text-slate-200">{ticket.assignedTo}</span> ·{' '}
                       {ticket.reportedAt}
                     </div>
 
@@ -317,7 +327,7 @@ export default function FaultDispatch() {
                           <button
                             type="button"
                             onClick={() => handleDispatchTicket(ticket.id)}
-                            className="rounded-lg border border-amber-500/40 bg-amber-500/15 hover:bg-amber-500/25 px-3 py-1 text-xs font-mono text-amber-200"
+                            className="rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 dark:border-amber-500/40 dark:bg-amber-500/15 dark:hover:bg-amber-500/25 px-3 py-1 text-xs font-mono font-semibold text-amber-800 dark:text-amber-200"
                           >
                             Dispatch Crew
                           </button>
@@ -325,7 +335,7 @@ export default function FaultDispatch() {
                         <button
                           type="button"
                           onClick={() => handleResolveTicket(ticket.id)}
-                          className="rounded-lg border border-emerald-500/40 bg-emerald-500/15 hover:bg-emerald-500/25 px-3 py-1 text-xs font-mono text-emerald-200"
+                          className="rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:hover:bg-emerald-500/25 px-3 py-1 text-xs font-mono font-semibold text-emerald-800 dark:text-emerald-200"
                         >
                           Mark Resolved
                         </button>

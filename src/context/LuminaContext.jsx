@@ -94,7 +94,12 @@ export function LuminaProvider({ children }) {
         loadPersistedState('tickets', INITIAL_FAULT_TICKETS),
       ]);
       if (!mounted) return;
-      setSettings({ ...DEFAULT_SETTINGS, ...savedSettings });
+      const mergedSettings = { ...DEFAULT_SETTINGS, ...savedSettings };
+      if ((savedSettings?.themeVersion ?? 1) < 2) {
+        mergedSettings.theme = 'clay-light';
+        mergedSettings.themeVersion = 2;
+      }
+      setSettings(mergedSettings);
       setTelemetryHistory(savedTelemetry);
       setRelayHistory(savedRelay);
       setSystemEvents(savedEvents);
@@ -112,12 +117,13 @@ export function LuminaProvider({ children }) {
   useEffect(() => {
     const root = document.documentElement;
     root.classList.remove('dark', 'theme-cyan');
-    if (settings.theme === 'daylight-slate') {
-      root.classList.remove('dark');
+    if (settings.theme === 'obsidian-navy') {
+      root.classList.add('dark');
     } else if (settings.theme === 'midnight-cyan') {
       root.classList.add('dark', 'theme-cyan');
     } else {
-      root.classList.add('dark');
+      // 'clay-light' (default) or 'hybrid-navy': Light Mode canvas
+      root.classList.remove('dark');
     }
   }, [settings.theme]);
 

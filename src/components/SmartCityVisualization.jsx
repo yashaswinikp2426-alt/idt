@@ -23,13 +23,13 @@ export default function SmartCityVisualization() {
 
   return (
     <div className="space-y-6">
-      <div className="glass-card-cyan rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="navy-instrument rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <div className="text-xs font-mono text-cyan-300 flex items-center gap-1.5">
+          <div className="text-xs font-mono text-sky-300 flex items-center gap-1.5">
             <Layers className="h-3.5 w-3.5" />
             <span>CONCEPTUAL MULTI-POLE SIMULATION · DEMO ONLY</span>
           </div>
-          <h1 className="mt-1 font-display text-2xl sm:text-3xl font-bold">
+          <h1 className="mt-1 font-display text-2xl sm:text-3xl font-bold text-white">
             Smart City Corridor Visualization
           </h1>
           <p className="mt-1 text-sm text-slate-300">
@@ -39,7 +39,7 @@ export default function SmartCityVisualization() {
 
         <Link
           to="/hardware"
-          className="inline-flex items-center gap-2 rounded-xl border border-cyan-500/40 bg-cyan-500/15 hover:bg-cyan-500/25 px-4 py-2.5 text-xs font-semibold text-cyan-200 whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-2 rounded-xl bg-[#1D63ED] hover:bg-blue-500 px-4 py-2.5 text-xs font-semibold text-white whitespace-nowrap shrink-0 transition-colors"
         >
           <Cpu className="h-4 w-4" />
           <span>View Physical Prototype Sim</span>

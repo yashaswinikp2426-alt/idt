@@ -91,39 +91,44 @@ export default function LiveCorridorOperations({
       {/* Top Status Strip */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <div className="text-xs font-mono text-cyan-300">
+          <div className="text-xs font-mono font-semibold text-blue-600 dark:text-sky-300">
             CONCEPTUAL 6-POLE SIMULATION · KRP-01 to KRP-06
           </div>
-          <h1 className="mt-1 font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">
+          <h2 className="mt-1 font-display text-2xl sm:text-3xl font-bold tracking-tight">
             Multi-Pole Corridor Simulator &amp; Telemetry
-          </h1>
+          </h2>
         </div>
 
         {/* Live Corridor Power Summary Pills */}
         <div className="flex flex-wrap items-center gap-3">
-          <div className="glass-card rounded-xl px-4 py-2.5 flex items-center gap-3">
-            <Zap className="h-4 w-4 text-amber-400" />
+          <div className="surface-card rounded-xl px-4 py-2.5 flex items-center gap-3">
+            <Zap className="h-4 w-4 text-amber-500" />
             <div>
-              <div className="text-[10px] font-mono uppercase text-slate-400">Corridor Draw</div>
-              <div className="font-mono text-sm font-bold text-white">
-                {totalLiveWatts}W <span className="text-slate-500">/ {baselineWatts}W</span>
+              <div className="text-[10px] font-mono uppercase text-slate-500 dark:text-slate-400">
+                Corridor Draw
+              </div>
+              <div className="font-mono text-sm font-bold tabular-nums">
+                {totalLiveWatts}W{' '}
+                <span className="text-slate-400 dark:text-slate-500">/ {baselineWatts}W</span>
               </div>
             </div>
           </div>
 
-          <div className="glass-card-emerald rounded-xl px-4 py-2.5 flex items-center gap-3">
-            <Activity className="h-4 w-4 text-emerald-400" />
+          <div className="surface-card rounded-xl border-emerald-300 dark:border-emerald-500/35 px-4 py-2.5 flex items-center gap-3">
+            <Activity className="h-4 w-4 text-emerald-500" />
             <div>
-              <div className="text-[10px] font-mono uppercase text-emerald-300">Instant Savings</div>
-              <div className="font-mono text-sm font-bold text-white">{liveSavingsPct}% Saved</div>
+              <div className="text-[10px] font-mono uppercase text-emerald-700 dark:text-emerald-300">
+                Instant Savings
+              </div>
+              <div className="font-mono text-sm font-bold tabular-nums">{liveSavingsPct}% Saved</div>
             </div>
           </div>
 
           <div
             className={`rounded-xl px-4 py-2.5 border flex items-center gap-2.5 ${
               ldrTelemetry.isDark
-                ? 'border-amber-500/40 bg-amber-500/10 text-amber-200'
-                : 'border-sky-500/40 bg-sky-500/10 text-sky-200'
+                ? 'border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200'
+                : 'border-blue-300 bg-blue-50 text-blue-900 dark:border-sky-500/40 dark:bg-sky-500/10 dark:text-sky-200'
             }`}
           >
             {ldrTelemetry.isDark ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
@@ -137,12 +142,12 @@ export default function LiveCorridorOperations({
         </div>
       </div>
 
-      {/* INTERACTIVE 6-POLE HIGHWAY VISUALIZER */}
-      <div className="glass-card rounded-3xl p-4 sm:p-6 relative overflow-hidden">
+      {/* INTERACTIVE 6-POLE HIGHWAY VISUALIZER (Always Navy Instrument Stage) */}
+      <div className="navy-instrument rounded-3xl p-4 sm:p-6 relative overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div className="flex items-center gap-2 text-xs font-mono text-slate-300">
             <span>K.R. PURAM BRIDGE &rarr; VIRGONAGAR (NH-75)</span>
-            <span className="hidden sm:inline text-slate-500">· Click any pole to inspect or toggle</span>
+            <span className="hidden sm:inline text-slate-400">· Click any pole to inspect or toggle</span>
           </div>
           <div className="flex items-center gap-3 text-[11px] font-mono">
             <span className="flex items-center gap-1.5 text-slate-400">
@@ -183,7 +188,7 @@ export default function LiveCorridorOperations({
 
           {/* 6 Street Poles Grid */}
           <div className="relative z-10 grid grid-cols-3 sm:grid-cols-6 gap-y-10 sm:gap-y-0 px-2 sm:px-6 items-end min-h-[270px] sm:min-h-[310px] pb-16">
-            {poleStates.map(({ pole, dutyCycle, pirHigh, remainingHoldSec, mode, hasFault }) => {
+            {poleStates.map(({ pole, dutyCycle, pirHigh, remainingHoldSec, hasFault }) => {
               const isSelected = pole.id === selectedPoleId;
               const isFull = dutyCycle === 100;
               const isDim = dutyCycle === 30;
@@ -195,13 +200,13 @@ export default function LiveCorridorOperations({
                   type="button"
                   onClick={() => setSelectedPoleId(pole.id)}
                   className={`group relative flex flex-col items-center justify-end h-full pt-8 pb-2 rounded-xl transition-all focus:outline-none ${
-                    isSelected ? 'bg-white/[0.03] ring-1 ring-amber-400/50' : 'hover:bg-white/[0.02]'
+                    isSelected ? 'bg-white/[0.04] ring-1 ring-amber-400/60' : 'hover:bg-white/[0.02]'
                   }`}
                 >
                   {/* 5-Second Anti-Flicker Hold Countdown Timer above Active Pole */}
                   <div className="h-10 flex flex-col items-center justify-end mb-1.5">
                     {hasFault ? (
-                      <div className="flex items-center gap-1 rounded-md bg-rose-500/20 border border-rose-500/60 px-2 py-0.5 text-[10px] font-mono font-bold text-rose-300 animate-pulse">
+                      <div className="flex items-center gap-1 rounded-md bg-rose-500/20 border border-rose-500/60 px-2 py-0.5 text-[10px] font-mono font-bold text-rose-300">
                         <AlertTriangle className="h-3 w-3" />
                         FAULT
                       </div>
@@ -234,11 +239,8 @@ export default function LiveCorridorOperations({
 
                   {/* Pole Head + Light Cone + Mast */}
                   <div className="relative flex flex-col items-center">
-                    {/* Cantilevered Luminaire */}
                     <div className="relative flex items-center justify-center">
-                      {/* Anti-glare LDR hood cap */}
                       <div className="absolute -top-1.5 h-1.5 w-7 rounded-t-full bg-slate-800 border border-slate-600" />
-                      {/* LED Lamp Fixture */}
                       <div
                         className={`h-2.5 w-9 rounded-full transition-all duration-200 border ${
                           hasFault
@@ -252,7 +254,6 @@ export default function LiveCorridorOperations({
                       />
                     </div>
 
-                    {/* Volumetric CSS Light Cone */}
                     {!hasFault && dutyCycle > 0 && (
                       <div
                         className={`pointer-events-none absolute top-2.5 w-28 sm:w-36 h-36 sm:h-40 ${
@@ -261,7 +262,6 @@ export default function LiveCorridorOperations({
                       />
                     )}
 
-                    {/* Ground Light Pool */}
                     {!hasFault && dutyCycle > 0 && (
                       <div
                         className={`pointer-events-none absolute -bottom-7 w-28 sm:w-36 h-8 rounded-full ${
@@ -270,7 +270,6 @@ export default function LiveCorridorOperations({
                       />
                     )}
 
-                    {/* Steel Pole Shaft */}
                     <div
                       className={`w-1.5 h-28 sm:h-32 rounded-t transition-colors ${
                         isSelected
@@ -279,11 +278,10 @@ export default function LiveCorridorOperations({
                       }`}
                     />
 
-                    {/* HC-SR501 PIR Sensor Node */}
                     <div
                       className={`absolute top-12 -right-2 h-3 w-3 rounded-full border transition-all ${
                         hasFault
-                          ? 'bg-rose-500 border-rose-200 animate-ping'
+                          ? 'bg-rose-500 border-rose-200'
                           : pirHigh
                           ? 'bg-emerald-400 border-white shadow-[0_0_12px_#10b981] scale-125'
                           : 'bg-slate-800 border-slate-500'
@@ -291,7 +289,6 @@ export default function LiveCorridorOperations({
                       title={`PIR D2: ${pirHigh ? 'HIGH' : 'LOW'}`}
                     />
 
-                    {/* Pole Base & ID Pill */}
                     <div className="mt-1 flex flex-col items-center">
                       <span
                         className={`px-2 py-0.5 rounded text-[11px] font-mono font-bold transition-colors ${
@@ -302,7 +299,7 @@ export default function LiveCorridorOperations({
                       >
                         {pole.id}
                       </span>
-                      <span className="mt-0.5 text-[9px] font-mono text-slate-500">{pole.km}</span>
+                      <span className="mt-0.5 text-[9px] font-mono text-slate-400">{pole.km}</span>
                     </div>
                   </div>
                 </button>
@@ -312,12 +309,9 @@ export default function LiveCorridorOperations({
 
           {/* Dark Asphalt Road + Animated Traffic */}
           <div className="relative h-16 bg-[#090d16] border-t border-slate-700/80 flex items-center overflow-hidden">
-            {/* Road shoulder glow */}
             <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-amber-500/35 to-transparent" />
-            {/* Center dashed lane line */}
             <div className="w-full h-[3px] animate-highway-dash opacity-80" />
 
-            {/* Animated Car or Pedestrian */}
             {activeTraffic && (
               <div
                 className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 z-20 flex items-center pointer-events-none"
@@ -329,7 +323,6 @@ export default function LiveCorridorOperations({
                       <Car className="h-4 w-4 text-slate-950" />
                       <span className="text-[9px] font-mono font-bold text-slate-950">CAR</span>
                     </div>
-                    {/* Headlight cone */}
                     <div className="h-6 w-14 -ml-1 bg-gradient-to-r from-amber-300/75 via-amber-200/25 to-transparent blur-[2px] rounded-r-full" />
                   </div>
                 ) : (
@@ -344,9 +337,9 @@ export default function LiveCorridorOperations({
         </div>
 
         {/* Selected Pole Inspector & Manual Toggle Bar */}
-        <div className="mt-4 rounded-2xl border border-slate-800 bg-slate-950/80 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="mt-4 rounded-2xl border border-white/15 bg-[#061026] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="flex items-start sm:items-center gap-3.5">
-            <div className="h-11 px-3 shrink-0 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center font-mono text-xs font-bold whitespace-nowrap text-amber-300">
+            <div className="h-11 px-3 shrink-0 rounded-xl bg-amber-500/15 border border-amber-400/35 flex items-center justify-center font-mono text-xs font-bold whitespace-nowrap text-amber-300">
               {selectedData.pole.id}
             </div>
             <div>
@@ -387,7 +380,7 @@ export default function LiveCorridorOperations({
                   className={`rounded-xl px-3 py-1.5 text-xs font-mono border transition-all ${
                     active
                       ? 'border-amber-400 bg-amber-500/20 text-amber-200'
-                      : 'border-slate-800 bg-slate-900/80 text-slate-400 hover:text-white hover:border-slate-700'
+                      : 'border-white/10 bg-[#0A193A] text-slate-300 hover:text-white hover:border-white/30'
                   }`}
                 >
                   {btn.label}
@@ -398,7 +391,7 @@ export default function LiveCorridorOperations({
             <button
               type="button"
               onClick={() => onTriggerPolePir(selectedData.pole.id)}
-              className="rounded-xl px-3 py-1.5 text-xs font-mono border border-emerald-500/40 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 transition-all"
+              className="rounded-xl px-3 py-1.5 text-xs font-mono border border-emerald-400/40 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 transition-all"
             >
               Trigger PIR (5s)
             </button>
@@ -408,8 +401,8 @@ export default function LiveCorridorOperations({
               onClick={() => onTogglePoleFault(selectedData.pole.id)}
               className={`rounded-xl px-3 py-1.5 text-xs font-mono border transition-all flex items-center gap-1 ${
                 selectedData.hasFault
-                  ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-300'
-                  : 'border-rose-500/40 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300'
+                  ? 'border-emerald-400/50 bg-emerald-500/15 text-emerald-300'
+                  : 'border-rose-400/40 bg-rose-500/15 hover:bg-rose-500/25 text-rose-200'
               }`}
             >
               <Power className="h-3 w-3" />
@@ -422,23 +415,22 @@ export default function LiveCorridorOperations({
       {/* ENVIRONMENTAL & TRAFFIC CONTROL DECK */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Ambient Sunlight Slider + Instant Scenarios */}
-        <div className="lg:col-span-7 glass-card rounded-3xl p-6">
+        <div className="lg:col-span-7 surface-card rounded-3xl p-6">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
             <div>
-              <span className="text-xs font-mono uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+              <span className="text-xs font-mono uppercase tracking-wider text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
                 <Sliders className="h-3.5 w-3.5" />
                 Environmental Lux Control
               </span>
-              <h2 className="mt-1 font-display text-lg font-bold text-white">
+              <h2 className="mt-1 font-display text-lg font-bold">
                 Ambient Sunlight Sensor (Pin A0)
               </h2>
             </div>
-            <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-1.5 font-mono text-base font-bold text-amber-300">
+            <div className="rounded-xl border border-amber-300 bg-amber-50 dark:border-amber-500/30 dark:bg-amber-500/10 px-3.5 py-1.5 font-mono text-base font-bold text-amber-800 dark:text-amber-300 tabular-nums">
               {lux} Lux
             </div>
           </div>
 
-          {/* Slider */}
           <div className="mt-3">
             <input
               type="range"
@@ -450,14 +442,15 @@ export default function LiveCorridorOperations({
               aria-label="Ambient Sunlight in Lux"
               className="w-full lumina-slider"
             />
-            <div className="mt-2 flex items-center justify-between text-[11px] font-mono text-slate-400">
+            <div className="mt-2 flex items-center justify-between text-[11px] font-mono text-slate-500 dark:text-slate-400">
               <span>0 Lux (Pitch Dark)</span>
-              <span className="text-amber-300 font-semibold">40 Lux Cutoff Threshold</span>
+              <span className="text-amber-700 dark:text-amber-300 font-semibold">
+                40 Lux Cutoff Threshold
+              </span>
               <span>1000 Lux (Bright Sun)</span>
             </div>
           </div>
 
-          {/* 4 Instant Scenario Buttons */}
           <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             {AMBIENT_SCENARIOS.map((sc) => {
               const Icon = SCENARIO_ICONS[sc.id];
@@ -469,22 +462,24 @@ export default function LiveCorridorOperations({
                   onClick={() => onChangeLux(sc.lux)}
                   className={`flex items-start gap-3 rounded-2xl border p-3.5 text-left transition-all ${
                     active
-                      ? 'border-amber-400/70 bg-amber-500/15 shadow-[0_0_20px_rgba(245,158,11,0.18)]'
-                      : 'border-slate-800 bg-slate-950/65 hover:border-slate-700 hover:bg-slate-900/75'
+                      ? 'border-amber-400 bg-amber-50 dark:border-amber-400/70 dark:bg-amber-500/15'
+                      : 'surface-subcard hover:border-blue-400'
                   }`}
                 >
                   <div
                     className={`h-9 w-9 shrink-0 rounded-xl flex items-center justify-center border ${
                       active
-                        ? 'bg-amber-400/20 border-amber-400/50 text-amber-300'
-                        : 'bg-slate-900 border-slate-700 text-slate-400'
+                        ? 'bg-amber-100 border-amber-300 text-amber-700 dark:bg-amber-400/20 dark:border-amber-400/50 dark:text-amber-300'
+                        : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400'
                     }`}
                   >
                     <Icon className="h-4 w-4" />
                   </div>
                   <div>
-                    <div className="text-xs sm:text-sm font-semibold text-white">{sc.label}</div>
-                    <div className="mt-0.5 text-[11px] text-slate-400">{sc.desc}</div>
+                    <div className="text-xs sm:text-sm font-semibold">{sc.label}</div>
+                    <div className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                      {sc.desc}
+                    </div>
                   </div>
                 </button>
               );
@@ -493,17 +488,25 @@ export default function LiveCorridorOperations({
         </div>
 
         {/* Traffic Simulation Deck */}
-        <div className="lg:col-span-5 glass-card rounded-3xl p-6 flex flex-col justify-between">
+        <div className="lg:col-span-5 surface-card rounded-3xl p-6 flex flex-col justify-between">
           <div>
-            <span className="text-xs font-mono uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+            <span className="text-xs font-mono uppercase tracking-wider text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
               <Gauge className="h-3.5 w-3.5" />
               Traffic &amp; Motion Triggers
             </span>
-            <h2 className="mt-1 font-display text-lg font-bold text-white">
+            <h2 className="mt-1 font-display text-lg font-bold">
               HC-SR501 PIR Corridor Simulation
             </h2>
-            <p className="mt-1.5 text-xs sm:text-sm text-slate-400 leading-relaxed">
-              Launch a live vehicle or pedestrian pass across KRP-01 through KRP-06 to watch sequential <span className="font-mono text-emerald-300">0.2s</span> PIR triggers and the <span className="font-mono text-amber-300">5.0s</span> anti-flicker hold timer in action.
+            <p className="mt-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              Launch a live vehicle or pedestrian pass across KRP-01 through KRP-06 to watch sequential{' '}
+              <span className="font-mono font-semibold text-emerald-600 dark:text-emerald-300">
+                0.2s
+              </span>{' '}
+              PIR triggers and the{' '}
+              <span className="font-mono font-semibold text-amber-600 dark:text-amber-300">
+                5.0s
+              </span>{' '}
+              anti-flicker hold timer in action.
             </p>
 
             <div className="mt-5 space-y-3">
@@ -511,22 +514,22 @@ export default function LiveCorridorOperations({
                 type="button"
                 disabled={Boolean(activeTraffic)}
                 onClick={() => onSimulateTraffic('car')}
-                className="w-full flex items-center justify-between rounded-2xl border border-amber-500/40 bg-gradient-to-r from-amber-500/20 to-amber-500/5 hover:from-amber-500/30 hover:to-amber-500/15 disabled:opacity-50 disabled:cursor-not-allowed px-5 py-4 transition-all group"
+                className="w-full flex items-center justify-between rounded-2xl border border-amber-300 bg-amber-50/70 hover:bg-amber-100/70 dark:border-amber-500/40 dark:bg-amber-500/10 dark:hover:bg-amber-500/20 disabled:opacity-50 disabled:cursor-not-allowed px-5 py-4 transition-all group"
               >
                 <div className="flex items-center gap-3.5 text-left">
-                  <div className="h-11 w-11 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center">
-                    <Car className="h-5 w-5 text-amber-300" />
+                  <div className="h-11 w-11 rounded-xl bg-amber-100 dark:bg-amber-500/20 border border-amber-300 dark:border-amber-400/40 flex items-center justify-center">
+                    <Car className="h-5 w-5 text-amber-700 dark:text-amber-300" />
                   </div>
                   <div>
-                    <div className="text-sm sm:text-base font-bold text-white">
+                    <div className="text-sm sm:text-base font-bold">
                       Simulate Car Pass
                     </div>
-                    <div className="text-xs font-mono text-slate-400">
+                    <div className="text-xs font-mono text-slate-500 dark:text-slate-400">
                       60 km/h arterial sweep • Sequential PIR wave
                     </div>
                   </div>
                 </div>
-                <span className="rounded-lg bg-amber-400/20 px-2.5 py-1 text-xs font-mono font-semibold text-amber-300">
+                <span className="rounded-lg bg-amber-200/70 dark:bg-amber-400/20 px-2.5 py-1 text-xs font-mono font-semibold text-amber-900 dark:text-amber-300">
                   {activeTraffic?.type === 'car' ? 'ACTIVE...' : 'RUN'}
                 </span>
               </button>
@@ -535,30 +538,30 @@ export default function LiveCorridorOperations({
                 type="button"
                 disabled={Boolean(activeTraffic)}
                 onClick={() => onSimulateTraffic('pedestrian')}
-                className="w-full flex items-center justify-between rounded-2xl border border-emerald-500/40 bg-gradient-to-r from-emerald-500/20 to-emerald-500/5 hover:from-emerald-500/30 hover:to-emerald-500/15 disabled:opacity-50 disabled:cursor-not-allowed px-5 py-4 transition-all group"
+                className="w-full flex items-center justify-between rounded-2xl border border-emerald-300 bg-emerald-50/70 hover:bg-emerald-100/70 dark:border-emerald-500/40 dark:bg-emerald-500/10 dark:hover:bg-emerald-500/20 disabled:opacity-50 disabled:cursor-not-allowed px-5 py-4 transition-all group"
               >
                 <div className="flex items-center gap-3.5 text-left">
-                  <div className="h-11 w-11 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center">
-                    <Footprints className="h-5 w-5 text-emerald-300" />
+                  <div className="h-11 w-11 rounded-xl bg-emerald-100 dark:bg-emerald-500/20 border border-emerald-300 dark:border-emerald-400/40 flex items-center justify-center">
+                    <Footprints className="h-5 w-5 text-emerald-700 dark:text-emerald-300" />
                   </div>
                   <div>
-                    <div className="text-sm sm:text-base font-bold text-white">
+                    <div className="text-sm sm:text-base font-bold">
                       Simulate Pedestrian
                     </div>
-                    <div className="text-xs font-mono text-slate-400">
+                    <div className="text-xs font-mono text-slate-500 dark:text-slate-400">
                       Slow walkway traversal • Continuous 5s latch
                     </div>
                   </div>
                 </div>
-                <span className="rounded-lg bg-emerald-400/20 px-2.5 py-1 text-xs font-mono font-semibold text-emerald-300">
+                <span className="rounded-lg bg-emerald-200/70 dark:bg-emerald-400/20 px-2.5 py-1 text-xs font-mono font-semibold text-emerald-900 dark:text-emerald-300">
                   {activeTraffic?.type === 'pedestrian' ? 'ACTIVE...' : 'RUN'}
                 </span>
               </button>
             </div>
           </div>
 
-          <div className="mt-4 pt-4 border-t border-slate-800/80 flex items-center justify-between gap-2">
-            <span className="text-xs font-mono text-slate-400">
+          <div className="mt-4 pt-4 border-t border-slate-200 dark:border-slate-800/80 flex items-center justify-between gap-2">
+            <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
               {lux > LUX_THRESHOLD
                 ? 'Note: Daylight >40 Lux holds lamps OFF even on PIR'
                 : 'Night mode active: PIR surges poles 30% -> 100%'}
@@ -566,7 +569,7 @@ export default function LiveCorridorOperations({
             <button
               type="button"
               onClick={onResetAllOverrides}
-              className="shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 px-2.5 py-1.5 text-[11px] font-mono text-slate-300"
+              className="surface-subcard shrink-0 inline-flex items-center gap-1.5 rounded-lg hover:border-blue-500 px-2.5 py-1.5 text-[11px] font-mono"
             >
               <RotateCcw className="h-3 w-3" />
               Reset Auto
@@ -575,8 +578,8 @@ export default function LiveCorridorOperations({
         </div>
       </div>
 
-      {/* LIVE ARDUINO UNO HARDWARE TELEMETRY CONSOLE */}
-      <div className="glass-card rounded-3xl p-5 sm:p-6">
+      {/* LIVE ARDUINO UNO HARDWARE TELEMETRY CONSOLE (Navy Instrument Panel) */}
+      <div className="navy-instrument rounded-3xl p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div className="flex items-center gap-2.5">
             <div className="h-9 w-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center">
@@ -586,7 +589,7 @@ export default function LiveCorridorOperations({
               <h2 className="font-display text-base sm:text-lg font-bold text-white">
                 Live Arduino Uno Hardware Telemetry Console
               </h2>
-              <p className="text-xs font-mono text-slate-400">
+              <p className="text-xs font-mono text-slate-300">
                 Inspecting Node: <span className="text-amber-300">{selectedData.pole.arduinoNode}</span> ({selectedData.pole.id})
               </p>
             </div>
@@ -602,7 +605,7 @@ export default function LiveCorridorOperations({
                 className={`rounded-lg px-2.5 py-1 text-xs font-mono border transition-all ${
                   selectedPoleId === p.id
                     ? 'border-amber-400 bg-amber-500/20 text-amber-200 font-bold'
-                    : 'border-slate-800 bg-slate-900/70 text-slate-400 hover:text-white'
+                    : 'border-white/10 bg-[#061026] text-slate-300 hover:text-white'
                 }`}
               >
                 {p.id}
@@ -613,17 +616,16 @@ export default function LiveCorridorOperations({
 
         {/* 3 Real-Time Pin Readout Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {/* Analog Pin A0 */}
-          <div className="rounded-2xl border border-slate-800 bg-slate-950/85 p-4">
+          <div className="rounded-2xl border border-white/15 bg-[#061026] p-4">
             <div className="flex items-center justify-between text-xs font-mono">
               <span className="text-amber-400 font-semibold">ANALOG PIN A0</span>
               <span className="text-slate-400">LDR SENSOR</span>
             </div>
             <div className="mt-2.5 flex items-baseline justify-between">
-              <span className="font-mono text-2xl font-bold text-white">
+              <span className="font-mono text-2xl font-bold text-white tabular-nums">
                 {lux} <span className="text-sm font-normal text-slate-400">Lux</span>
               </span>
-              <span className="font-mono text-lg font-semibold text-amber-300">
+              <span className="font-mono text-lg font-semibold text-amber-300 tabular-nums">
                 {ldrTelemetry.voltage.toFixed(2)}V
               </span>
             </div>
@@ -641,8 +643,7 @@ export default function LiveCorridorOperations({
             </div>
           </div>
 
-          {/* Digital Pin D2 */}
-          <div className="rounded-2xl border border-slate-800 bg-slate-950/85 p-4">
+          <div className="rounded-2xl border border-white/15 bg-[#061026] p-4">
             <div className="flex items-center justify-between text-xs font-mono">
               <span className="text-emerald-400 font-semibold">DIGITAL PIN D2</span>
               <span className="text-slate-400">HC-SR501 PIR</span>
@@ -658,8 +659,8 @@ export default function LiveCorridorOperations({
               <span
                 className={`rounded-full px-2.5 py-0.5 text-[11px] font-mono border ${
                   selectedData.pirHigh
-                    ? 'border-emerald-400/60 bg-emerald-500/20 text-emerald-300 animate-pulse'
-                    : 'border-slate-700 bg-slate-900 text-slate-500'
+                    ? 'border-emerald-400/60 bg-emerald-500/20 text-emerald-300'
+                    : 'border-slate-700 bg-slate-900 text-slate-400'
                 }`}
               >
                 {selectedData.pirHigh ? 'MOTION DETECTED' : 'IDLE'}
@@ -667,7 +668,7 @@ export default function LiveCorridorOperations({
             </div>
             <div className="mt-2 flex items-center justify-between text-[11px] font-mono text-slate-400">
               <span>Latency: 0.2s Interrupt</span>
-              <span className="text-amber-300">
+              <span className="text-amber-300 tabular-nums">
                 Hold: {selectedData.remainingHoldSec.toFixed(1)}s / 5.0s
               </span>
             </div>
@@ -679,14 +680,13 @@ export default function LiveCorridorOperations({
             </div>
           </div>
 
-          {/* PWM Pin D3 */}
-          <div className="rounded-2xl border border-slate-800 bg-slate-950/85 p-4">
+          <div className="rounded-2xl border border-white/15 bg-[#061026] p-4">
             <div className="flex items-center justify-between text-xs font-mono">
               <span className="text-sky-400 font-semibold">PWM PIN D3</span>
               <span className="text-slate-400">RELAY / DIMMER</span>
             </div>
             <div className="mt-2.5 flex items-baseline justify-between">
-              <span className="font-mono text-2xl font-bold text-white">
+              <span className="font-mono text-2xl font-bold text-white tabular-nums">
                 {selectedData.dutyCycle}%{' '}
                 <span className="text-sm font-normal text-slate-400">Duty</span>
               </span>
@@ -722,18 +722,18 @@ export default function LiveCorridorOperations({
         </div>
 
         {/* Serial Monitor Event Feed */}
-        <div className="mt-4 rounded-2xl border border-slate-800/90 bg-[#04070f] p-3.5">
+        <div className="mt-4 rounded-2xl border border-white/10 bg-[#04070f] p-3.5">
           <div className="flex items-center justify-between text-[11px] font-mono text-slate-400 mb-2">
             <span className="flex items-center gap-1.5 text-emerald-400">
               <Terminal className="h-3.5 w-3.5" />
               SERIAL MONITOR @ 9600 BAUD
             </span>
-            <span>REAL-TIME FIRMWARE STREAM</span>
+            <span>SIMULATED FIRMWARE STREAM</span>
           </div>
           <div className="max-h-28 overflow-y-auto space-y-1 font-mono text-[11px]">
             {telemetryLogs.map((log, i) => (
               <div key={log.id} className={i === 0 ? 'text-amber-300' : 'text-slate-400'}>
-                <span className="text-slate-600">[{log.time}]</span> {log.message}
+                <span className="text-slate-500">[{log.time}]</span> {log.message}
               </div>
             ))}
           </div>
