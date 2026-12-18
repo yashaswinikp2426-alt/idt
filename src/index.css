@@ -1,0 +1,172 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: #060913;
+    color: #f1f5f9;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+  }
+}
+
+@layer utilities {
+  .glass-card {
+    background: linear-gradient(145deg, rgba(15, 23, 42, 0.78) 0%, rgba(8, 13, 26, 0.88) 100%);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    box-shadow:
+      0 20px 50px -20px rgba(0, 0, 0, 0.75),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+  }
+
+  .glass-card-amber {
+    background: linear-gradient(145deg, rgba(17, 24, 39, 0.82) 0%, rgba(10, 14, 26, 0.92) 100%);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(245, 158, 11, 0.25);
+    box-shadow:
+      0 0 32px -12px rgba(245, 158, 11, 0.25),
+      inset 0 1px 0 0 rgba(245, 158, 11, 0.12);
+  }
+
+  .glass-card-emerald {
+    background: linear-gradient(145deg, rgba(15, 23, 42, 0.8) 0%, rgba(8, 15, 24, 0.92) 100%);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(16, 185, 129, 0.25);
+    box-shadow:
+      0 0 32px -12px rgba(16, 185, 129, 0.22),
+      inset 0 1px 0 0 rgba(16, 185, 129, 0.12);
+  }
+
+  .bg-grid-obsidian {
+    background-image:
+      linear-gradient(to right, rgba(148, 163, 184, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(148, 163, 184, 0.045) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+}
+
+/* Volumetric Streetlamp Light Cones */
+.light-cone-full {
+  clip-path: polygon(44% 0%, 56% 0%, 100% 100%, 0% 100%);
+  background: linear-gradient(
+    180deg,
+    rgba(253, 224, 71, 0.65) 0%,
+    rgba(245, 158, 11, 0.34) 45%,
+    rgba(245, 158, 11, 0.08) 82%,
+    rgba(245, 158, 11, 0) 100%
+  );
+  filter: blur(2px);
+  transition: opacity 0.22s ease, transform 0.25s ease;
+}
+
+.light-cone-dim {
+  clip-path: polygon(45% 0%, 55% 0%, 88% 100%, 12% 100%);
+  background: linear-gradient(
+    180deg,
+    rgba(245, 158, 11, 0.28) 0%,
+    rgba(217, 119, 6, 0.12) 52%,
+    rgba(217, 119, 6, 0.02) 85%,
+    rgba(217, 119, 6, 0) 100%
+  );
+  filter: blur(2.5px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.ground-pool-full {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(253, 224, 71, 0.5) 0%,
+    rgba(245, 158, 11, 0.22) 45%,
+    rgba(245, 158, 11, 0) 75%
+  );
+}
+
+.ground-pool-dim {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(245, 158, 11, 0.2) 0%,
+    rgba(217, 119, 6, 0.08) 45%,
+    rgba(217, 119, 6, 0) 75%
+  );
+}
+
+/* Custom Range Slider */
+input[type='range'].lumina-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type='range'].lumina-slider::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.3), rgba(16, 185, 129, 0.35));
+  border: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+input[type='range'].lumina-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  margin-top: -6px;
+  height: 18px;
+  width: 18px;
+  border-radius: 9999px;
+  background: #f59e0b;
+  border: 2px solid #fffbeb;
+  box-shadow: 0 0 14px rgba(245, 158, 11, 0.8);
+  transition: transform 0.15s ease;
+}
+
+input[type='range'].lumina-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.14);
+}
+
+@keyframes highwayDash {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: -96px 0;
+  }
+}
+
+.animate-highway-dash {
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(245, 158, 11, 0.45) 0px,
+    rgba(245, 158, 11, 0.45) 36px,
+    transparent 36px,
+    transparent 96px
+  );
+  background-size: 96px 3px;
+  animation: highwayDash 2.6s linear infinite;
+}
+
+/* Custom thin scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #060913;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.25);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(245, 158, 11, 0.5);
+}
