@@ -1,395 +1,500 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   Activity,
   AlertTriangle,
   ArrowRight,
-  CheckCircle2,
-  Clock,
-  CloudRain,
   Cpu,
-  EyeOff,
-  IndianRupee,
-  Layers,
-  MapPin,
-  Radio,
+  Database,
+  FileText,
+  FlaskConical,
+  LayoutDashboard,
+  Lightbulb,
+  Menu,
+  Settings,
   ShieldCheck,
-  Sun,
-  Wrench,
+  X,
   Zap,
 } from 'lucide-react';
+import { useLumina } from '../context/LuminaContext';
+import { PROJECT_ASSETS, PROJECT_INFO } from '../data/projectData';
+import DayNightIllustration from './DayNightIllustration';
 
-const FIELD_FINDINGS = [
+const FEATURE_MODULES = [
   {
-    icon: Sun,
-    title: '9:00 AM Daytime Burn Waste',
-    desc: 'Manual feeder timers frequently leave highway luminaires ON well past sunrise, wasting 100% power in bright daylight.',
-    accent: 'text-amber-300 border-amber-500/30 bg-amber-500/10',
+    num: '01',
+    title: 'Overview',
+    route: '/overview',
+    icon: LayoutDashboard,
+    accent: 'from-cyan-500/20 to-blue-500/10 border-cyan-500/30 text-cyan-300',
+    desc: 'Live simulated telemetry, active/inactive pole counts, energy savings estimate, and historical performance charts.',
   },
   {
-    icon: Clock,
-    title: 'Delayed Dusk Switching',
-    desc: 'Human switching schedules lag behind seasonal sunset shifts, leaving busy commuter junctions dark during peak evening traffic.',
-    accent: 'text-sky-300 border-sky-500/30 bg-sky-500/10',
-  },
-  {
-    icon: CloudRain,
-    title: 'Monsoon Overcast Dark Spots',
-    desc: 'Fixed clock timers fail during heavy Bengaluru cloudbursts when ambient light drops below 40 Lux mid-afternoon.',
-    accent: 'text-indigo-300 border-indigo-500/30 bg-indigo-500/10',
-  },
-  {
-    icon: AlertTriangle,
-    title: 'Undetected Fused Lamps',
-    desc: 'Broken or tripped poles go unnoticed for weeks without citizen complaints; live telemetry flags node faults immediately.',
-    accent: 'text-rose-300 border-rose-500/30 bg-rose-500/10',
-  },
-];
-
-const SAFEGUARD_CARDS = [
-  {
+    num: '02',
+    title: 'Hardware Simulation',
+    route: '/hardware',
     icon: Cpu,
-    badge: 'ARDUINO UNO REV3',
-    title: 'Dual-Sensor Edge Node',
-    desc: 'Pin A0 samples calibrated LDR Lux, Pin D2 captures HC-SR501 PIR rising edges in 0.2s, and Pin D3 drives 0% / 30% / 100% PWM dimming.',
-    color: 'border-amber-500/30',
+    accent: 'from-blue-500/20 to-indigo-500/10 border-blue-500/30 text-blue-300',
+    desc: 'Interactive Arduino Uno → LDR (A0) → Relay (D2) → LED twin with 400/750 ADC hysteresis and 3-second stability delay.',
   },
   {
-    icon: EyeOff,
-    badge: 'OPTICAL BAFFLE',
-    title: 'Opaque LDR Anti-Glare Hood',
-    desc: 'Angled matte-black optical hood shields the LDR from passing vehicle headlights and luminaire self-illumination feedback.',
-    color: 'border-sky-500/30',
+    num: '03',
+    title: 'Design Thinking',
+    route: '/design-thinking',
+    icon: Lightbulb,
+    accent: 'from-violet-500/20 to-indigo-500/10 border-violet-500/30 text-violet-300',
+    desc: 'Complete 5-stage 1BIDTL158 documentation: 10 stakeholder interviews, Problem Tree, 11 ideas, prototype revisions, and validation.',
   },
   {
-    icon: ShieldCheck,
-    badge: 'SOFTWARE DEBOUNCE',
-    title: 'Anti-Flicker Hold Timer',
-    desc: 'Non-blocking millis() latch holds 100% full beam for 5.0s after every motion trigger, eliminating relay chatter in slow traffic.',
-    color: 'border-emerald-500/30',
+    num: '04',
+    title: 'Testing & Validation',
+    route: '/testing-lab',
+    icon: FlaskConical,
+    accent: 'from-emerald-500/20 to-cyan-500/10 border-emerald-500/30 text-emerald-300',
+    desc: '15+ structured test cycles separating historical lab logbook records from live software simulator runs and pass/fail charts.',
+  },
+  {
+    num: '05',
+    title: 'Data & Logs',
+    route: '/data-logs',
+    icon: Database,
+    accent: 'from-cyan-500/20 to-emerald-500/10 border-cyan-500/30 text-cyan-300',
+    desc: 'Persistent IndexedDB/localStorage ledger for sensor telemetry, relay switching, fault tickets, and CSV exports.',
+  },
+  {
+    num: '06',
+    title: 'Reports & Analytics',
+    route: '/reports',
+    icon: FileText,
+    accent: 'from-amber-500/20 to-blue-500/10 border-amber-500/30 text-amber-300',
+    desc: 'Formal academic faculty evaluation dossier with print-ready layouts, CSV exports, and automated multi-page PDF generation.',
   },
 ];
 
-const BOM_ROWS = [
-  { item: 'HC-SR501 Dual-Element PIR Sensor', pin: 'Digital D2', cost: '₹85' },
-  { item: 'GL5528 LDR + Opaque Anti-Glare Hood', pin: 'Analog A0', cost: '₹35' },
-  { item: 'MOSFET / Triac PWM Dimming Stage', pin: 'PWM D3', cost: '₹110' },
-  { item: 'Microcontroller Node Share & Custom PCB', pin: 'ATmega328P', cost: '₹145' },
-  { item: 'IP65 Weatherproof Enclosure & Wiring', pin: 'Pole Mount', cost: '₹60' },
+const HEADER_LINKS = [
+  { label: 'Home', to: '/' },
+  { label: 'Overview', to: '/overview' },
+  { label: 'Hardware', to: '/hardware' },
+  { label: 'Design Thinking', to: '/design-thinking' },
+  { label: 'Testing Lab', to: '/testing-lab' },
+  { label: 'Data & Logs', to: '/data-logs' },
+  { label: 'Reports', to: '/reports' },
 ];
 
-export default function LandingPage({ onLaunchCommandCenter }) {
-  const [activePole, setActivePole] = useState(0);
+export default function LandingPage() {
+  const navigate = useNavigate();
+  const { protoAdc, protoRelayOn, openFaultCount, testCycles, settings } = useLumina();
+  const [heroDayMode, setHeroDayMode] = useState('night');
+  const [statusModalOpen, setStatusModalOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [heroImgError, setHeroImgError] = useState(false);
 
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setActivePole((prev) => (prev + 1) % 5);
-    }, 900);
-    return () => clearInterval(timer);
-  }, []);
+  const isLight = settings.theme === 'daylight-slate';
 
   return (
-    <div className="min-h-screen bg-[#060913] bg-grid-obsidian text-slate-100 relative overflow-hidden">
-      {/* Ambient Background Glows */}
-      <div className="pointer-events-none fixed -top-48 -left-48 h-[560px] w-[560px] rounded-full bg-amber-500/10 blur-[150px]" />
-      <div className="pointer-events-none fixed -bottom-48 -right-40 h-[560px] w-[560px] rounded-full bg-emerald-500/10 blur-[150px]" />
+    <div
+      className={`min-h-screen relative overflow-x-hidden bg-grid-obsidian ${
+        isLight ? 'bg-slate-50 text-slate-900' : 'bg-[#040711] text-slate-100'
+      }`}
+    >
+      {/* Ambient Radial Accents */}
+      <div className="pointer-events-none fixed -top-56 -left-48 h-[560px] w-[560px] rounded-full bg-cyan-500/10 blur-[150px]" />
+      <div className="pointer-events-none fixed -bottom-56 -right-48 h-[560px] w-[560px] rounded-full bg-indigo-500/10 blur-[150px]" />
 
-      {/* Top Navbar */}
-      <header className="sticky top-0 z-40 border-b border-slate-800/80 bg-[#060913]/85 backdrop-blur-xl">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center shadow-[0_0_20px_rgba(245,158,11,0.45)]">
-              <Zap className="h-5 w-5 text-slate-950 fill-slate-950" />
+      {/* Header */}
+      <header
+        className={`sticky top-0 z-40 border-b backdrop-blur-xl ${
+          isLight
+            ? 'border-slate-200 bg-white/85'
+            : 'border-slate-800/80 bg-[#040711]/85'
+        }`}
+      >
+        <div className="mx-auto max-w-[1440px] px-4 sm:px-6 h-16 flex items-center justify-between gap-6">
+          <Link to="/" className="flex items-center gap-2.5 whitespace-nowrap shrink-0">
+            <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-cyan-400 via-blue-500 to-indigo-600 flex items-center justify-center shadow-[0_0_20px_rgba(6,182,212,0.45)]">
+              <Zap className="h-5 w-5 text-white" />
             </div>
-            <div>
-              <span className="font-display text-lg font-bold tracking-tight text-white">
-                LUMINA <span className="text-amber-400">GRID OS</span>
-              </span>
-              <p className="text-[10px] font-mono uppercase tracking-widest text-slate-400">
-                Automatic Street Light Command Center
-              </p>
-            </div>
-          </div>
+            <span className="font-display text-lg font-bold tracking-tight">
+              LUMINA GRID OS
+            </span>
+          </Link>
 
-          <nav className="hidden md:flex items-center gap-6 text-sm text-slate-300">
-            <a href="#field-audit" className="hover:text-amber-300 transition-colors">
-              Field Audit
-            </a>
-            <a href="#architecture" className="hover:text-amber-300 transition-colors">
-              Architecture
-            </a>
-            <a href="#hardware-bom" className="hover:text-amber-300 transition-colors">
-              Hardware BOM
-            </a>
+          <nav className="hidden xl:flex items-center gap-5 text-sm font-medium">
+            {HEADER_LINKS.map((item) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                className="text-slate-300 hover:text-cyan-300 transition-colors whitespace-nowrap shrink-0"
+              >
+                {item.label}
+              </Link>
+            ))}
           </nav>
 
-          <button
-            type="button"
-            onClick={onLaunchCommandCenter}
-            className="group inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-yellow-300 text-slate-950 font-semibold px-4 py-2.5 text-xs sm:text-sm transition-all shadow-[0_0_24px_rgba(245,158,11,0.4)]"
-          >
-            <span>Launch Command Center</span>
-            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-          </button>
+          <div className="flex items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => setStatusModalOpen(true)}
+              className="inline-flex items-center gap-2 rounded-xl border border-cyan-500/35 bg-cyan-500/10 hover:bg-cyan-500/20 px-3.5 py-2 text-xs font-medium text-cyan-200 whitespace-nowrap shrink-0 transition-colors"
+            >
+              <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
+              <span>System Status</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              aria-label="Toggle navigation menu"
+              className="xl:hidden p-2 rounded-xl border border-slate-700/70 text-slate-300 hover:text-white"
+            >
+              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
+          </div>
         </div>
+
+        {/* Mobile Nav Drawer */}
+        {mobileMenuOpen && (
+          <div className="xl:hidden border-t border-slate-800/80 bg-[#060b18] px-4 py-3 grid grid-cols-2 gap-2">
+            {HEADER_LINKS.map((item) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                onClick={() => setMobileMenuOpen(false)}
+                className="rounded-lg px-3 py-2 text-sm text-slate-200 hover:bg-slate-800/70"
+              >
+                {item.label}
+              </Link>
+            ))}
+          </div>
+        )}
       </header>
 
-      <main className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 py-10 sm:py-14 space-y-16">
+      <main className="relative z-10 mx-auto max-w-[1440px] px-4 sm:px-6 py-10 sm:py-14 space-y-16">
         {/* HERO SECTION */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-6 space-y-6">
-            <div className="inline-flex items-center gap-2.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1.5 text-[11px] sm:text-xs font-mono tracking-wider text-emerald-300">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
-              </span>
-              VTU 1BIDTL158 • K.R. PURAM &amp; VIRGONAGAR SMART CORRIDOR
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+          <div className="lg:col-span-6 flex flex-col justify-between space-y-6">
+            <div className="space-y-5">
+              <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-cyan-300">
+                <span>VTU 1BIDTL158</span>
+                <span aria-hidden="true">·</span>
+                <span>Automatic Street Light System</span>
+                <span aria-hidden="true">·</span>
+                <span className="text-emerald-400">Software Simulation</span>
+              </div>
+
+              <h1 className="font-display text-4xl sm:text-5xl xl:text-6xl font-bold tracking-tight leading-[1.08]">
+                Smarter Streets.{' '}
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-blue-400 to-violet-400">
+                  Greener Tomorrow.
+                </span>
+              </h1>
+
+              <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-xl">
+                An intelligent automatic street lighting system designed to reduce energy wastage through sensor-based automation.
+              </p>
+
+              <p className="text-xs sm:text-sm text-slate-400">
+                S.E.A. College of Engineering &amp; Technology, Bengaluru · Visvesvaraya Technological University (VTU) · Tagline: <strong className="text-slate-200">Smart. Sustainable. Automated.</strong>
+              </p>
             </div>
 
-            <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-white leading-[1.12]">
-              Adaptive Highway Lighting.{' '}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-amber-400 to-emerald-400">
-                Zero Daytime Waste.
-              </span>
-            </h1>
+            <div className="space-y-5">
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => navigate('/design-thinking')}
+                  className="group inline-flex items-center gap-2.5 rounded-xl bg-gradient-to-r from-cyan-500 via-blue-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white font-semibold px-6 py-3.5 text-sm sm:text-base whitespace-nowrap shrink-0 transition-all shadow-[0_0_28px_rgba(6,182,212,0.35)]"
+                >
+                  <span>Explore Project</span>
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                </button>
 
-            <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-xl">
-              Engineered at <strong className="text-white">S.E.A. College of Engineering &amp; Technology, Bengaluru</strong>, LUMINA GRID OS pairs an Arduino Uno Dual LDR + HC-SR501 PIR sensor retrofit with real-time BESCOM corridor telemetry—cutting energy consumption by ~65% while keeping roads safe.
-            </p>
+                <button
+                  type="button"
+                  onClick={() => navigate('/overview')}
+                  className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900/80 hover:border-cyan-400/50 hover:text-cyan-200 text-slate-100 font-semibold px-6 py-3.5 text-sm sm:text-base whitespace-nowrap shrink-0 transition-colors"
+                >
+                  <LayoutDashboard className="h-4 w-4 text-cyan-400" />
+                  <span>View Dashboard</span>
+                </button>
+              </div>
 
-            {/* 3 Impact Metrics */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="glass-card-emerald rounded-2xl p-4">
-                <div className="text-[10px] font-mono uppercase text-emerald-300 flex items-center gap-1.5">
-                  <Activity className="h-3.5 w-3.5" />
-                  Power Saved
+              {/* Compact Key Architecture Summary Strip */}
+              <div className="grid grid-cols-3 gap-3 pt-2 border-t border-slate-800/80">
+                <div>
+                  <div className="text-xs text-slate-400">Prototype Core</div>
+                  <div className="mt-0.5 font-mono text-sm font-semibold text-white">
+                    Arduino + LDR + Relay
+                  </div>
                 </div>
-                <div className="mt-1 font-display text-xl font-bold text-white">~65% Power Saved</div>
-              </div>
-              <div className="glass-card-amber rounded-2xl p-4">
-                <div className="text-[10px] font-mono uppercase text-amber-300 flex items-center gap-1.5">
-                  <Cpu className="h-3.5 w-3.5" />
-                  Motion Boost
+                <div>
+                  <div className="text-xs text-slate-400">Hysteresis Band</div>
+                  <div className="mt-0.5 font-mono text-sm font-semibold text-cyan-300 tabular-nums">
+                    &lt;400 ON · &gt;750 OFF
+                  </div>
                 </div>
-                <div className="mt-1 font-display text-xl font-bold text-white">0.2s PIR Trigger</div>
-              </div>
-              <div className="glass-card rounded-2xl p-4 border-sky-500/25">
-                <div className="text-[10px] font-mono uppercase text-sky-300 flex items-center gap-1.5">
-                  <IndianRupee className="h-3.5 w-3.5" />
-                  Unit Capex
+                <div>
+                  <div className="text-xs text-slate-400">Stability Guard</div>
+                  <div className="mt-0.5 font-mono text-sm font-semibold text-emerald-400 tabular-nums">
+                    3.0s Delay
+                  </div>
                 </div>
-                <div className="mt-1 font-display text-xl font-bold text-white">₹435/Pole Retrofit</div>
               </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <button
-                type="button"
-                onClick={onLaunchCommandCenter}
-                className="group inline-flex items-center gap-2.5 rounded-2xl bg-gradient-to-r from-amber-500 via-amber-400 to-amber-500 hover:from-amber-400 hover:to-yellow-300 text-slate-950 font-bold px-6 py-3.5 text-sm sm:text-base transition-all shadow-[0_0_32px_rgba(245,158,11,0.45)]"
-              >
-                <Radio className="h-4 w-4 animate-pulse" />
-                <span>Launch Command Center</span>
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-              </button>
-              <a
-                href="#field-audit"
-                className="inline-flex items-center gap-2 rounded-2xl border border-slate-700/80 bg-slate-900/70 hover:border-slate-600 px-5 py-3.5 text-sm font-medium text-slate-200 transition-colors"
-              >
-                Explore Field Audit
-              </a>
             </div>
           </div>
 
-          {/* Interactive Live Animated Dark Highway Preview */}
-          <div className="lg:col-span-6 glass-card rounded-3xl p-5 sm:p-6 relative overflow-hidden">
-            <div className="flex items-center justify-between text-[11px] font-mono text-slate-400 mb-3">
-              <span className="flex items-center gap-1.5 text-amber-300">
-                <Radio className="h-3.5 w-3.5 animate-pulse" />
-                LIVE CORRIDOR SIMULATION PREVIEW
-              </span>
-              <span className="text-emerald-400">30% ECO-DIM &rarr; 100% PIR</span>
-            </div>
-
-            <div className="relative h-64 sm:h-72 w-full rounded-2xl overflow-hidden bg-gradient-to-b from-[#040814] via-[#081022] to-[#0b1326] border border-slate-800/80">
-              <div className="relative z-10 h-full grid grid-cols-5 items-end pb-12 px-3 sm:px-6">
-                {[0, 1, 2, 3, 4].map((idx) => {
-                  const isBoosted = idx === activePole || idx === (activePole + 4) % 5;
-                  return (
-                    <div key={idx} className="relative flex flex-col items-center h-full justify-end">
-                      <div
-                        className={`mb-2 px-2 py-0.5 rounded text-[10px] font-mono border transition-all duration-300 ${
-                          isBoosted
-                            ? 'bg-amber-500/20 border-amber-400/60 text-amber-200 shadow-[0_0_12px_rgba(245,158,11,0.45)]'
-                            : 'bg-slate-900/85 border-slate-700/70 text-slate-400'
-                        }`}
-                      >
-                        {isBoosted ? '100% ON' : '30% ECO'}
-                      </div>
-
-                      <div className="relative flex flex-col items-center">
-                        <div
-                          className={`h-2.5 w-7 rounded-full transition-all duration-300 ${
-                            isBoosted
-                              ? 'bg-amber-200 shadow-[0_0_24px_7px_rgba(251,191,36,0.9)]'
-                              : 'bg-amber-500/75 shadow-[0_0_10px_2px_rgba(245,158,11,0.45)]'
-                          }`}
-                        />
-                        <div
-                          className={`pointer-events-none absolute top-2.5 w-24 sm:w-28 h-32 ${
-                            isBoosted ? 'light-cone-full opacity-95' : 'light-cone-dim opacity-75'
-                          }`}
-                        />
-                        <div className="w-1.5 h-28 sm:h-32 bg-gradient-to-b from-slate-400 to-slate-700 rounded-t" />
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-
-              {/* Asphalt Road + Moving Vehicle */}
-              <div className="absolute inset-x-0 bottom-0 h-14 bg-[#0a0f1a] border-t border-slate-700/80 flex items-center">
-                <div className="w-full h-[3px] animate-highway-dash opacity-75" />
-                <div
-                  className="absolute bottom-4 transition-all duration-700 ease-in-out flex items-center"
-                  style={{ left: `${activePole * 19 + 8}%` }}
-                >
-                  <div className="h-4 w-10 rounded-md bg-gradient-to-r from-slate-700 via-slate-300 to-amber-200 shadow-[0_0_18px_rgba(251,191,36,0.75)] border border-white/40" />
-                  <div className="h-3 w-10 -ml-1 bg-gradient-to-r from-amber-300/65 to-transparent blur-[2px]" />
+          {/* Right Hero Visuals: Night Smart Streetlight Backdrop + Interactive Day/Night Preview */}
+          <div className="lg:col-span-6 flex flex-col gap-4">
+            <div className="relative rounded-2xl overflow-hidden border border-cyan-500/25 bg-slate-950 h-60 sm:h-64">
+              {!heroImgError ? (
+                <img
+                  src={PROJECT_ASSETS.heroStreetlight}
+                  alt="Night-time smart-city boulevard illuminated by automated LED streetlights"
+                  referrerPolicy="no-referrer"
+                  onError={() => setHeroImgError(true)}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <div className="h-full w-full bg-gradient-to-br from-slate-900 via-blue-950 to-slate-950 flex items-center justify-center">
+                  <Zap className="h-12 w-12 text-cyan-400" />
                 </div>
+              )}
+              <div className="absolute inset-0 bg-gradient-to-t from-[#040711] via-[#040711]/35 to-transparent" />
+              <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-3">
+                <div>
+                  <div className="text-xs font-mono text-cyan-300">
+                    Smart City Illumination Vision
+                  </div>
+                  <div className="text-sm font-semibold text-white">
+                    Adaptive Dusk-to-Dawn Sensor Automation
+                  </div>
+                </div>
+                <span className="font-mono text-xs text-emerald-300">
+                  {PROJECT_INFO.tagline}
+                </span>
               </div>
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-400">
-              <span>144 kWh/day &rarr; 50.4 kWh/day (100 Poles)</span>
-              <span className="text-emerald-400">₹2.73 Lakhs/yr Saved</span>
-            </div>
+            <DayNightIllustration
+              mode={heroDayMode}
+              onChangeMode={setHeroDayMode}
+              interactive
+            />
           </div>
         </section>
 
-        {/* FIELD AUDIT & PROBLEM TREE */}
-        <section id="field-audit" className="space-y-6 scroll-mt-24">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
+        {/* SIX INTERACTIVE FEATURE MODULE CARDS */}
+        <section id="modules" className="space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div>
-              <span className="text-xs font-mono uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
-                <MapPin className="h-3.5 w-3.5" />
-                Empathy &amp; Field Exploration (Week 4–8)
-              </span>
-              <h2 className="mt-1 font-display text-2xl sm:text-3xl font-bold text-white">
-                Nandeshwara Layout, Swatantra Nagar &amp; K.R. Puram Audit
+              <div className="text-xs font-mono text-cyan-300">Platform Modules</div>
+              <h2 className="mt-1 font-display text-2xl sm:text-3xl font-bold">
+                Engineering Workspace &amp; VTU Project Modules
               </h2>
             </div>
-            <span className="text-xs font-mono text-slate-400">
-              10 Stakeholders Interviewed • BESCOM AEE &amp; Lineman Inputs
-            </span>
+            <p className="text-sm text-slate-400 max-w-md">
+              Select any module below to explore live hardware simulation, Design Thinking artifacts, validation cycles, or academic reporting.
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {FIELD_FINDINGS.map((item) => {
-              const Icon = item.icon;
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {FEATURE_MODULES.map((mod) => {
+              const Icon = mod.icon;
               return (
-                <div key={item.title} className="glass-card rounded-2xl p-5 flex flex-col justify-between">
+                <button
+                  key={mod.num}
+                  type="button"
+                  onClick={() => navigate(mod.route)}
+                  className="group text-left glass-card rounded-2xl p-6 hover:border-cyan-400/50 transition-all duration-200 flex flex-col justify-between"
+                >
                   <div>
-                    <div
-                      className={`h-10 w-10 rounded-xl border flex items-center justify-center ${item.accent}`}
-                    >
-                      <Icon className="h-5 w-5" />
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-sm font-bold text-cyan-300">
+                        {mod.num}
+                      </span>
+                      <div
+                        className={`h-10 w-10 rounded-xl bg-gradient-to-br border flex items-center justify-center ${mod.accent}`}
+                      >
+                        <Icon className="h-5 w-5" />
+                      </div>
                     </div>
-                    <h3 className="mt-4 text-base font-semibold text-white">{item.title}</h3>
-                    <p className="mt-2 text-xs text-slate-400 leading-relaxed">{item.desc}</p>
+                    <h3 className="mt-5 font-display text-xl font-bold group-hover:text-cyan-200 transition-colors">
+                      {mod.title}
+                    </h3>
+                    <p className="mt-2 text-sm text-slate-400 leading-relaxed">{mod.desc}</p>
                   </div>
-                </div>
+
+                  <div className="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs font-medium text-cyan-300">
+                    <span>Open Module</span>
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                  </div>
+                </button>
               );
             })}
           </div>
         </section>
 
-        {/* ARCHITECTURE & HARDWARE SAFEGUARDS */}
-        <section id="architecture" className="space-y-6 scroll-mt-24">
+        {/* QUICK-ACCESS OPERATIONAL SECTIONS */}
+        <section className="space-y-5">
           <div>
-            <span className="text-xs font-mono uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
-              <Layers className="h-3.5 w-3.5" />
-              Prototyping &amp; Revisions (Week 9–14)
-            </span>
-            <h2 className="mt-1 font-display text-2xl sm:text-3xl font-bold text-white">
-              Hardware Safeguards &amp; Edge Architecture
+            <div className="text-xs font-mono text-blue-300">Quick Access</div>
+            <h2 className="mt-1 font-display text-2xl font-bold">
+              Conceptual Visualization, Fault Monitoring &amp; Configuration
             </h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {SAFEGUARD_CARDS.map((card) => {
-              const Icon = card.icon;
-              return (
-                <div key={card.title} className={`glass-card rounded-3xl p-6 border ${card.color}`}>
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-mono uppercase tracking-wider text-amber-300 bg-amber-500/10 border border-amber-500/25 px-2.5 py-1 rounded-full">
-                      {card.badge}
-                    </span>
-                    <Icon className="h-5 w-5 text-slate-300" />
-                  </div>
-                  <h3 className="mt-4 font-display text-lg font-bold text-white">{card.title}</h3>
-                  <p className="mt-2 text-sm text-slate-400 leading-relaxed">{card.desc}</p>
+            <Link
+              to="/smart-city"
+              className="glass-card rounded-2xl p-6 hover:border-cyan-400/50 transition-colors flex flex-col justify-between"
+            >
+              <div>
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-mono text-cyan-300">Multi-Pole Concept</span>
+                  <Activity className="h-5 w-5 text-cyan-400" />
                 </div>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* HARDWARE BOM */}
-        <section id="hardware-bom" className="glass-card rounded-3xl p-6 sm:p-8 scroll-mt-24">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
-            <div>
-              <span className="text-xs font-mono uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
-                <Wrench className="h-3.5 w-3.5" />
-                Retrofit Economics
-              </span>
-              <h2 className="mt-1 font-display text-xl sm:text-2xl font-bold text-white">
-                ₹435 / Pole Hardware Bill of Materials
-              </h2>
-            </div>
-            <span className="rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-4 py-2 font-mono text-sm font-bold text-emerald-300">
-              ~58-Day Payback (100-Pole Pilot)
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3">
-            {BOM_ROWS.map((row) => (
-              <div
-                key={row.item}
-                className="rounded-2xl border border-slate-800 bg-slate-950/75 p-4 flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-center justify-between text-[11px] font-mono text-slate-400">
-                    <span>{row.pin}</span>
-                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
-                  </div>
-                  <div className="mt-2 text-xs sm:text-sm font-medium text-white">{row.item}</div>
-                </div>
-                <div className="mt-3 pt-2 border-t border-slate-800/80 font-mono text-base font-bold text-amber-300">
-                  {row.cost}
-                </div>
+                <h3 className="mt-3 font-display text-lg font-bold">
+                  Smart City Visualization
+                </h3>
+                <p className="mt-2 text-sm text-slate-400">
+                  Interactive 6-pole corridor lighting visualizer with day/night switching, individual pole inspection, and energy estimates.
+                </p>
               </div>
-            ))}
-          </div>
-        </section>
+              <div className="mt-5 inline-flex items-center gap-1.5 text-xs font-medium text-cyan-300">
+                <span>Launch Visualizer</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </div>
+            </Link>
 
-        {/* BOTTOM CTA BANNER */}
-        <section className="glass-card-amber rounded-3xl p-8 sm:p-10 text-center relative overflow-hidden">
-          <h2 className="font-display text-2xl sm:text-3xl font-bold text-white">
-            Ready to Inspect the Live Corridor?
-          </h2>
-          <p className="mt-2 text-sm sm:text-base text-slate-300 max-w-2xl mx-auto">
-            Proceed to Operator Authentication (with 1-Click Jury Demo Login) to test the 6-pole highway twin, Arduino telemetry console, ROI calculator, and fault dispatch workflow.
-          </p>
-          <button
-            type="button"
-            onClick={onLaunchCommandCenter}
-            className="mt-6 group inline-flex items-center gap-2.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-emerald-400 hover:from-emerald-400 hover:to-emerald-300 text-slate-950 font-bold px-7 py-3.5 text-sm sm:text-base transition-all shadow-[0_0_28px_rgba(16,185,129,0.45)]"
-          >
-            <span>Enter Live Grid Operations</span>
-            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-          </button>
+            <Link
+              to="/faults"
+              className="glass-card rounded-2xl p-6 hover:border-rose-400/50 transition-colors flex flex-col justify-between"
+            >
+              <div>
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-mono text-rose-300 tabular-nums">
+                    {openFaultCount} Open Alerts
+                  </span>
+                  <AlertTriangle className="h-5 w-5 text-rose-400" />
+                </div>
+                <h3 className="mt-3 font-display text-lg font-bold">Fault Monitoring</h3>
+                <p className="mt-2 text-sm text-slate-400">
+                  Log simulated streetlight faults, dispatch maintenance crews, and verify pole recovery across the corridor.
+                </p>
+              </div>
+              <div className="mt-5 inline-flex items-center gap-1.5 text-xs font-medium text-rose-300">
+                <span>Open Dispatch Console</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </div>
+            </Link>
+
+            <Link
+              to="/settings"
+              className="glass-card rounded-2xl p-6 hover:border-violet-400/50 transition-colors flex flex-col justify-between"
+            >
+              <div>
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-mono text-violet-300">Thresholds &amp; Theme</span>
+                  <Settings className="h-5 w-5 text-violet-400" />
+                </div>
+                <h3 className="mt-3 font-display text-lg font-bold">Settings</h3>
+                <p className="mt-2 text-sm text-slate-400">
+                  Configure application theme, simulation speed, ADC hysteresis thresholds, stability delay, and persisted storage.
+                </p>
+              </div>
+              <div className="mt-5 inline-flex items-center gap-1.5 text-xs font-medium text-violet-300">
+                <span>Configure Platform</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </div>
+            </Link>
+          </div>
         </section>
       </main>
+
+      {/* Footer */}
+      <footer className="border-t border-slate-800/80 py-6 px-4 sm:px-6 mt-10">
+        <div className="mx-auto max-w-[1440px] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+          <span>
+            LUMINA GRID OS · Automatic Street Light System · VTU Innovation &amp; Design Thinking Lab (1BIDTL158)
+          </span>
+          <span>S.E.A. College of Engineering &amp; Technology, Bengaluru · Software Simulation Demo</span>
+        </div>
+      </footer>
+
+      {/* System Status Modal */}
+      {statusModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+          <div className="glass-panel rounded-2xl max-w-lg w-full p-6 space-y-5">
+            <div className="flex items-center justify-between">
+              <h2 className="font-display text-lg font-bold">
+                System &amp; Simulation Status
+              </h2>
+              <button
+                type="button"
+                onClick={() => setStatusModalOpen(false)}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-white"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="rounded-xl border border-cyan-500/30 bg-cyan-500/10 p-4 text-xs text-cyan-100 leading-relaxed">
+              <strong>Software-Only Demonstration:</strong> All sensor readings, relay switches, and multi-pole corridor telemetry are generated by a local software simulator and persisted in browser storage. No physical Arduino USB connection is attached.
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 text-xs">
+              <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-3">
+                <div className="text-slate-400">Prototype LDR (A0)</div>
+                <div className="mt-1 font-mono text-base font-bold text-cyan-300 tabular-nums">
+                  {protoAdc} / 1023 ADC
+                </div>
+              </div>
+              <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-3">
+                <div className="text-slate-400">Relay State (D2)</div>
+                <div
+                  className={`mt-1 font-mono text-base font-bold ${
+                    protoRelayOn ? 'text-emerald-400' : 'text-sky-400'
+                  }`}
+                >
+                  {protoRelayOn ? 'ON (LED Lit)' : 'OFF (Cutoff)'}
+                </div>
+              </div>
+              <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-3">
+                <div className="text-slate-400">Recorded Test Cycles</div>
+                <div className="mt-1 font-mono text-base font-bold text-white tabular-nums">
+                  {testCycles.length} Cycles
+                </div>
+              </div>
+              <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-3">
+                <div className="text-slate-400">Stability Delay Config</div>
+                <div className="mt-1 font-mono text-base font-bold text-white tabular-nums">
+                  {settings.stabilityDelaySec.toFixed(1)}s ({settings.simSpeed}x)
+                </div>
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setStatusModalOpen(false)}
+                className="rounded-xl border border-slate-700 px-4 py-2 text-xs font-medium text-slate-300 hover:text-white"
+              >
+                Close
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setStatusModalOpen(false);
+                  navigate('/hardware');
+                }}
+                className="rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold px-4 py-2 text-xs"
+              >
+                Open Hardware Simulator
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

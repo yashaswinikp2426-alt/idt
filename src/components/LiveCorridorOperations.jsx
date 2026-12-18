@@ -15,7 +15,6 @@ import {
   Sun,
   Sunset,
   Terminal,
-  Usb,
   Zap,
 } from 'lucide-react';
 import {
@@ -62,48 +61,8 @@ export default function LiveCorridorOperations({
   now,
 }) {
   const [selectedPoleId, setSelectedPoleId] = useState('KRP-01');
-  const [usbStatus, setUsbStatus] = useState('SIMULATED'); // SIMULATED | CONNECTED | UNSUPPORTED
-  const [usbError, setUsbError] = useState('');
 
   const ldrTelemetry = useMemo(() => computeLdrTelemetry(lux), [lux]);
-
-  const handleConnectArduinoUsb = async () => {
-    setUsbError('');
-    if (typeof navigator === 'undefined' || !('serial' in navigator)) {
-      setUsbStatus('UNSUPPORTED');
-      setUsbError('Web Serial requires Chrome or Edge on localhost/HTTPS.');
-      return;
-    }
-    try {
-      const port = await navigator.serial.requestPort();
-      await port.open({ baudRate: 9600 });
-      setUsbStatus('CONNECTED');
-      const decoder = new TextDecoderStream();
-      port.readable.pipeTo(decoder.writable);
-      const reader = decoder.readable.getReader();
-      let buffer = '';
-      while (true) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        buffer += value;
-        const lines = buffer.split('\n');
-        buffer = lines.pop() || '';
-        for (const line of lines) {
-          const match = line.match(/\d+/);
-          if (match) {
-            const raw = Number(match[0]);
-            // Accept either Lux (0-1000) or raw Arduino ADC (0-1023)
-            const mappedLux = raw > 1000 ? 1000 : raw;
-            onChangeLux(mappedLux);
-          }
-        }
-      }
-    } catch (err) {
-      if (err?.name !== 'NotFoundError') {
-        setUsbError('USB connection closed or busy.');
-      }
-    }
-  };
 
   const poleStates = useMemo(() => {
     return CORRIDOR_POLES.map((pole) => {
@@ -132,30 +91,16 @@ export default function LiveCorridorOperations({
       {/* Top Status Strip */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-[11px] font-mono uppercase tracking-wider text-emerald-300">
-            <Radio className="h-3.5 w-3.5 animate-pulse" />
-            Live Hardware Twin • KRP-01 to KRP-06
+          <div className="text-xs font-mono text-cyan-300">
+            CONCEPTUAL 6-POLE SIMULATION · KRP-01 to KRP-06
           </div>
-          <h1 className="mt-2 font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">
-            Live Corridor Operations &amp; Telemetry
+          <h1 className="mt-1 font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">
+            Multi-Pole Corridor Simulator &amp; Telemetry
           </h1>
         </div>
 
         {/* Live Corridor Power Summary Pills */}
         <div className="flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            onClick={handleConnectArduinoUsb}
-            className={`rounded-xl px-3.5 py-2.5 border flex items-center gap-2 text-xs font-mono font-semibold transition-all ${
-              usbStatus === 'CONNECTED'
-                ? 'border-emerald-400 bg-emerald-500/20 text-emerald-200'
-                : 'border-slate-700 bg-slate-900/80 hover:border-amber-400/60 text-slate-200'
-            }`}
-          >
-            <Usb className="h-4 w-4 text-amber-400" />
-            <span>{usbStatus === 'CONNECTED' ? 'Arduino USB Live' : 'Connect Arduino (USB)'}</span>
-          </button>
-
           <div className="glass-card rounded-xl px-4 py-2.5 flex items-center gap-3">
             <Zap className="h-4 w-4 text-amber-400" />
             <div>
@@ -192,34 +137,12 @@ export default function LiveCorridorOperations({
         </div>
       </div>
 
-      {/* Plain-English System Explanation Banner */}
-      <div
-        className={`rounded-2xl border px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm ${
-          ldrTelemetry.isDark
-            ? 'border-amber-500/35 bg-amber-500/10 text-amber-100'
-            : 'border-sky-500/35 bg-sky-500/10 text-sky-100'
-        }`}
-      >
-        <div>
-          <span className="font-mono font-bold uppercase mr-2">
-            {ldrTelemetry.isDark ? 'Night / Dark Mode:' : 'Daylight Mode:'}
-          </span>
-          {ldrTelemetry.isDark
-            ? `Ambient light is ${lux} Lux (ADC ${ldrTelemetry.adc}). Darkness is detected, so street lights stay ON at 30% Eco-Dim and boost to 100% when motion is sensed.`
-            : `Ambient light is ${lux} Lux (ADC ${ldrTelemetry.adc}). Sunlight is bright (>40 Lux), so all street lights stay OFF to prevent daytime energy waste.`}
-        </div>
-        {usbError && (
-          <span className="text-[11px] font-mono text-rose-300 shrink-0">{usbError}</span>
-        )}
-      </div>
-
       {/* INTERACTIVE 6-POLE HIGHWAY VISUALIZER */}
       <div className="glass-card rounded-3xl p-4 sm:p-6 relative overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div className="flex items-center gap-2 text-xs font-mono text-slate-300">
-            <span className="h-2 w-2 rounded-full bg-amber-400 animate-pulse" />
             <span>K.R. PURAM BRIDGE &rarr; VIRGONAGAR (NH-75)</span>
-            <span className="hidden sm:inline text-slate-500">| Click any pole to inspect or toggle</span>
+            <span className="hidden sm:inline text-slate-500">· Click any pole to inspect or toggle</span>
           </div>
           <div className="flex items-center gap-3 text-[11px] font-mono">
             <span className="flex items-center gap-1.5 text-slate-400">
