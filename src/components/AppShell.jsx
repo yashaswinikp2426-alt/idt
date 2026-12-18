@@ -5,6 +5,7 @@ import {
   ArrowLeft,
   BarChart3,
   BrainCircuit,
+  CheckCircle2,
   Clock,
   Cpu,
   Database,
@@ -38,7 +39,6 @@ const SIDEBAR_ITEMS = [
 ];
 
 const ROUTE_TITLES = {
-  '/': 'Home',
   '/overview': 'Overview Dashboard',
   '/hardware': 'Hardware Simulation',
   '/design-thinking': 'Design Thinking',
@@ -53,11 +53,7 @@ const ROUTE_TITLES = {
 
 function StreetlampLogo({ lightSurface = true }) {
   return (
-    <svg
-      viewBox="0 0 64 64"
-      className="h-9 w-9 shrink-0"
-      aria-hidden="true"
-    >
+    <svg viewBox="0 0 64 64" className="h-9 w-9 shrink-0" aria-hidden="true">
       <defs>
         <radialGradient id="lampGlow" cx="50%" cy="50%" r="50%">
           <stop offset="0%" stopColor="#fde047" stopOpacity="0.95" />
@@ -83,7 +79,7 @@ export default function AppShell({ children, session, onLogout }) {
   const [clock, setClock] = useState(() =>
     new Date().toLocaleTimeString('en-IN', { hour12: false })
   );
-  const { openFaultCount, settings, setSettings } = useLumina();
+  const { openFaultCount, settings, setSettings, scenarioStatus } = useLumina();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -94,9 +90,7 @@ export default function AppShell({ children, session, onLogout }) {
     return () => clearInterval(t);
   }, []);
 
-  const isDarkCanvas =
-    settings.theme === 'obsidian-navy' || settings.theme === 'midnight-cyan';
-  const isLightSidebar = settings.theme === 'clay-light';
+  const isDark = settings.theme === 'obsidian-navy';
   const isWorkspaceRoot = location.pathname === '/overview';
   const currentTitle = ROUTE_TITLES[location.pathname] || 'Dashboard';
 
@@ -112,58 +106,40 @@ export default function AppShell({ children, session, onLogout }) {
   const toggleLightDark = () => {
     setSettings((prev) => ({
       ...prev,
-      theme: isDarkCanvas ? 'clay-light' : 'obsidian-navy',
-      themeVersion: 2,
+      theme: isDark ? 'clay-light' : 'obsidian-navy',
+      themeVersion: 3,
     }));
   };
 
   const sidebarMarkup = (
     <div
       className={`flex flex-col h-full justify-between select-none ${
-        isLightSidebar
-          ? 'bg-[#F4F7FC] text-slate-800 border-r border-slate-200/90'
-          : 'bg-gradient-to-b from-[#0A193A] via-[#081532] to-[#050E24] text-white'
+        isDark
+          ? 'bg-[#0B1426] text-slate-100 border-r border-slate-800'
+          : 'bg-[#F4F7FC] text-slate-800 border-r border-slate-200/90'
       }`}
     >
       <div>
-        {/* Brand Block */}
         <Link
           to="/"
           onClick={() => setMobileOpen(false)}
           className={`flex items-center gap-3 px-5 py-5 border-b ${
-            isLightSidebar ? 'border-slate-200/80' : 'border-white/10'
+            isDark ? 'border-slate-800' : 'border-slate-200/80'
           }`}
         >
-          <div
-            className={`h-11 w-11 rounded-2xl flex items-center justify-center shrink-0 ${
-              isLightSidebar ? 'clay-tile' : 'bg-white/10 border border-white/15'
-            }`}
-          >
-            <StreetlampLogo lightSurface={isLightSidebar} />
+          <div className="clay-tile h-11 w-11 rounded-2xl flex items-center justify-center shrink-0">
+            <StreetlampLogo lightSurface={!isDark} />
           </div>
           <div className="min-w-0">
-            <div
-              className={`font-display text-base font-extrabold tracking-tight leading-tight ${
-                isLightSidebar ? 'text-slate-900' : 'text-white'
-              }`}
-            >
-              LUMINA
-              <span className={isLightSidebar ? ' text-[#1D4ED8]' : ' text-sky-300'}>
-                {' '}
-                GRID OS
-              </span>
+            <div className="font-display text-base font-extrabold tracking-tight leading-tight text-slate-900 dark:text-white">
+              LUMINA <span className="text-[#1D4ED8] dark:text-sky-400">GRID OS</span>
             </div>
-            <div
-              className={`text-[11px] font-medium ${
-                isLightSidebar ? 'text-slate-500' : 'text-slate-300'
-              }`}
-            >
+            <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
               Smart. Sustainable.
             </div>
           </div>
         </Link>
 
-        {/* Nav List */}
         <nav className="px-3.5 py-4 space-y-1.5">
           {SIDEBAR_ITEMS.map((item) => {
             const Icon = item.icon;
@@ -177,9 +153,9 @@ export default function AppShell({ children, session, onLogout }) {
                   `flex items-center justify-between gap-2.5 rounded-2xl px-3.5 py-2.5 text-[13px] font-semibold whitespace-nowrap transition-all ${
                     isActive
                       ? 'clay-btn-primary text-white'
-                      : isLightSidebar
-                      ? 'text-slate-600 hover:text-slate-900 hover:bg-white/90 hover:shadow-[4px_6px_14px_rgba(148,163,184,0.16)]'
-                      : 'text-slate-300 hover:text-white hover:bg-white/10'
+                      : isDark
+                      ? 'text-slate-300 hover:text-white hover:bg-white/10'
+                      : 'text-slate-600 hover:text-slate-900 hover:bg-white/90 hover:shadow-[4px_6px_14px_rgba(148,163,184,0.16)]'
                   }`
                 }
               >
@@ -188,11 +164,7 @@ export default function AppShell({ children, session, onLogout }) {
                   <span>{item.label}</span>
                 </span>
                 {item.badge && openFaultCount > 0 && (
-                  <span
-                    className={`font-mono text-[11px] font-bold tabular-nums ${
-                      isLightSidebar ? 'text-rose-600' : 'text-rose-300'
-                    }`}
-                  >
+                  <span className="font-mono text-[11px] font-bold tabular-nums text-rose-600 dark:text-rose-300">
                     {openFaultCount}
                   </span>
                 )}
@@ -202,20 +174,9 @@ export default function AppShell({ children, session, onLogout }) {
         </nav>
       </div>
 
-      {/* Bottom Operator & Logout */}
-      <div
-        className={`p-4 border-t space-y-2.5 ${
-          isLightSidebar ? 'border-slate-200/80' : 'border-white/10'
-        }`}
-      >
+      <div className={`p-4 border-t space-y-2.5 ${isDark ? 'border-slate-800' : 'border-slate-200/80'}`}>
         {session?.operatorId && (
-          <div
-            className={`px-3 py-2.5 rounded-2xl text-xs flex items-center justify-between gap-2 ${
-              isLightSidebar
-                ? 'clay-well text-slate-600'
-                : 'bg-white/5 border border-white/10 text-slate-300'
-            }`}
-          >
+          <div className="clay-well px-3 py-2.5 rounded-2xl text-xs flex items-center justify-between gap-2">
             <div className="min-w-0">
               <div className="text-[10px] opacity-75">Active Session</div>
               <div className="font-mono font-semibold truncate">{session.operatorId}</div>
@@ -223,9 +184,7 @@ export default function AppShell({ children, session, onLogout }) {
             <Link
               to="/login"
               onClick={() => setMobileOpen(false)}
-              className={`inline-flex items-center gap-1 text-[11px] font-semibold whitespace-nowrap shrink-0 ${
-                isLightSidebar ? 'text-[#1D4ED8] hover:underline' : 'text-sky-300 hover:underline'
-              }`}
+              className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#1D4ED8] dark:text-sky-300 hover:underline whitespace-nowrap shrink-0"
             >
               <LogIn className="h-3 w-3" />
               <span>Login</span>
@@ -239,21 +198,13 @@ export default function AppShell({ children, session, onLogout }) {
             setMobileOpen(false);
             onLogout?.();
           }}
-          className={`w-full flex items-center justify-center gap-2 rounded-2xl px-3.5 py-2.5 text-xs font-semibold transition-all ${
-            isLightSidebar
-              ? 'clay-btn-soft text-rose-700 hover:text-rose-800'
-              : 'border border-rose-400/35 bg-rose-500/15 hover:bg-rose-500/25 text-rose-200'
-          }`}
+          className="clay-btn-soft w-full flex items-center justify-center gap-2 rounded-2xl px-3.5 py-2.5 text-xs font-semibold text-rose-700 dark:text-rose-300 transition-all"
         >
           <LogOut className="h-3.5 w-3.5" />
           <span>Logout</span>
         </button>
 
-        <div
-          className={`pt-1 text-center text-[11px] font-medium ${
-            isLightSidebar ? 'text-slate-500' : 'text-slate-400'
-          }`}
-        >
+        <div className="pt-1 text-center text-[11px] font-medium text-slate-500 dark:text-slate-400">
           Automatic Street Light System
         </div>
       </div>
@@ -263,7 +214,7 @@ export default function AppShell({ children, session, onLogout }) {
   return (
     <div
       className={`min-h-screen flex ${
-        isDarkCanvas ? 'bg-[#070E1D] text-slate-100' : 'bg-[#EDF2F8] text-slate-900'
+        isDark ? 'bg-[#070E1D] text-slate-100' : 'bg-[#EDF2F8] text-slate-900'
       }`}
     >
       {/* Desktop Fixed Sidebar */}
@@ -283,9 +234,7 @@ export default function AppShell({ children, session, onLogout }) {
               type="button"
               onClick={() => setMobileOpen(false)}
               aria-label="Close sidebar"
-              className={`absolute top-4 right-3 p-1.5 rounded-xl ${
-                isLightSidebar ? 'text-slate-500 hover:text-slate-900' : 'text-slate-300 hover:text-white'
-              }`}
+              className="absolute top-4 right-3 p-1.5 rounded-xl text-slate-500 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
             >
               <X className="h-5 w-5" />
             </button>
@@ -296,16 +245,15 @@ export default function AppShell({ children, session, onLogout }) {
 
       {/* Main Column */}
       <div className="flex-1 min-w-0 flex flex-col">
-        {/* Clean 3-Zone Top Header Bar */}
+        {/* Top Navigation Bar with Instant Scenario Quick Action Toolbar */}
         <header
           className={`no-print sticky top-0 z-20 border-b backdrop-blur-md ${
-            isDarkCanvas
+            isDark
               ? 'bg-[#0B1426]/90 border-slate-800 text-white'
               : 'bg-[#F7F9FC]/90 border-slate-200/80 text-slate-900'
           }`}
         >
-          <div className="mx-auto max-w-[1440px] px-4 sm:px-7 h-16 flex items-center justify-between gap-6">
-            {/* Zone 1: Menu + Single-line Wordmark */}
+          <div className="mx-auto max-w-[1440px] px-4 sm:px-7 h-16 flex items-center justify-between gap-4">
             <div className="flex items-center gap-3 min-w-0">
               <button
                 type="button"
@@ -316,19 +264,19 @@ export default function AppShell({ children, session, onLogout }) {
                 <Menu className="h-5 w-5" />
               </button>
               <Link
-                to="/"
+                to="/overview"
                 className="font-display text-base sm:text-lg font-extrabold tracking-tight whitespace-nowrap shrink-0"
               >
                 LUMINA <span className="text-[#1D4ED8] dark:text-sky-400">GRID OS</span>
               </Link>
             </div>
 
-            {/* Zone 2: Quick Action Toolbar for Instant Lighting Scenario Testing */}
+            {/* Desktop Quick Scenario Toolbar */}
             <div className="hidden md:flex items-center justify-center">
               <QuickScenarioToolbar />
             </div>
 
-            {/* Zone 3: Theme Switch, Account, Logout */}
+            {/* Theme Switch (Light/Dark Only), Profile, Logout */}
             <div className="flex items-center gap-2.5 shrink-0">
               <div className="hidden 2xl:flex items-center gap-1.5 font-mono text-xs text-slate-500 dark:text-slate-400 tabular-nums pr-1">
                 <Clock className="h-3.5 w-3.5" />
@@ -338,13 +286,13 @@ export default function AppShell({ children, session, onLogout }) {
               <button
                 type="button"
                 onClick={toggleLightDark}
-                aria-label={isDarkCanvas ? 'Switch to Light Clay Mode' : 'Switch to Dark Mode'}
+                aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
                 className="clay-btn-soft inline-flex items-center gap-1.5 rounded-2xl px-3 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0"
               >
-                {isDarkCanvas ? (
+                {isDark ? (
                   <>
                     <Sun className="h-3.5 w-3.5 text-amber-400" />
-                    <span className="hidden sm:inline">Light Mode</span>
+                    <span className="hidden sm:inline">Light</span>
                   </>
                 ) : (
                   <>
@@ -380,6 +328,14 @@ export default function AppShell({ children, session, onLogout }) {
         </header>
 
         <main className="flex-1 mx-auto w-full max-w-[1440px] px-4 sm:px-7 py-5 sm:py-6">
+          {/* Instant Scenario Action Status Feedback */}
+          {scenarioStatus && (
+            <div className="no-print mb-4 clay-card rounded-2xl px-4 py-2.5 flex items-center gap-2 text-xs font-semibold text-[#1D4ED8] dark:text-sky-300">
+              <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <span>{scenarioStatus}</span>
+            </div>
+          )}
+
           {/* Back Button & Breadcrumb Bar on Workspace Sub-Pages */}
           <div className="no-print mb-5 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-3">

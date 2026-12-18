@@ -41,14 +41,15 @@ function formatClock(date = new Date()) {
 export function LuminaProvider({ children }) {
   const [hydrated, setHydrated] = useState(false);
 
-  // Settings
+  // Settings (strictly Light 'clay-light' or Dark 'obsidian-navy')
   const [settings, setSettings] = useState(DEFAULT_SETTINGS);
 
   // Physical Prototype Simulation State: Arduino Uno -> LDR (A0) -> Relay (D2) -> LED
   const [protoAdc, setProtoAdc] = useState(310); // Default Dusk (Relay ON)
   const [protoRelayOn, setProtoRelayOn] = useState(true);
-  const [pendingTransition, setPendingTransition] = useState(null); // { targetRelayOn, startedAt, durationMs, reason }
+  const [pendingTransition, setPendingTransition] = useState(null);
   const [fluctuationActive, setFluctuationActive] = useState(false);
+  const [scenarioStatus, setScenarioStatus] = useState('');
 
   // Persistent Logs & Testing State
   const [telemetryHistory, setTelemetryHistory] = useState(INITIAL_TELEMETRY_HISTORY);
@@ -73,6 +74,27 @@ export function LuminaProvider({ children }) {
 
   const trafficAnimRef = useRef(null);
   const fluctuationTimersRef = useRef([]);
+  const statusTimerRef = useRef(null);
+  const protoRelayRef = useRef(protoRelayOn);
+  const protoAdcRef = useRef(protoAdc);
+
+  useEffect(() => {
+    protoRelayRef.current = protoRelayOn;
+  }, [protoRelayOn]);
+
+  useEffect(() => {
+    protoAdcRef.current = protoAdc;
+  }, [protoAdc]);
+
+  const showTransientStatus = useCallback((msg, durationMs = 3500) => {
+    if (statusTimerRef.current) clearTimeout(statusTimerRef.current);
+    setScenarioStatus(msg);
+    if (durationMs > 0) {
+      statusTimerRef.current = setTimeout(() => {
+        setScenarioStatus('');
+      }, durationMs);
+    }
+  }, []);
 
   // Hydrate persisted state from IndexedDB / localStorage
   useEffect(() => {
@@ -95,9 +117,15 @@ export function LuminaProvider({ children }) {
       ]);
       if (!mounted) return;
       const mergedSettings = { ...DEFAULT_SETTINGS, ...savedSettings };
-      if ((savedSettings?.themeVersion ?? 1) < 2) {
+      if ((savedSettings?.themeVersion ?? 1) < 3) {
+        mergedSettings.theme =
+          savedSettings?.theme === 'obsidian-navy' || savedSettings?.theme === 'midnight-cyan'
+            ? 'obsidian-navy'
+            : 'clay-light';
+        mergedSettings.themeVersion = 3;
+      }
+      if (mergedSettings.theme !== 'clay-light' && mergedSettings.theme !== 'obsidian-navy') {
         mergedSettings.theme = 'clay-light';
-        mergedSettings.themeVersion = 2;
       }
       setSettings(mergedSettings);
       setTelemetryHistory(savedTelemetry);
@@ -113,16 +141,13 @@ export function LuminaProvider({ children }) {
     };
   }, []);
 
-  // Apply theme classes to <html>
+  // Apply strict Light / Dark theme class to <html>
   useEffect(() => {
     const root = document.documentElement;
-    root.classList.remove('dark', 'theme-cyan');
+    root.classList.remove('theme-cyan');
     if (settings.theme === 'obsidian-navy') {
       root.classList.add('dark');
-    } else if (settings.theme === 'midnight-cyan') {
-      root.classList.add('dark', 'theme-cyan');
     } else {
-      // 'clay-light' (default) or 'hybrid-navy': Light Mode canvas
       root.classList.remove('dark');
     }
   }, [settings.theme]);
@@ -188,28 +213,25 @@ export function LuminaProvider({ children }) {
   }, [protoAdc, settings.dayThreshold, settings.nightThreshold]);
 
   // Record a simulated telemetry sample
-  const recordTelemetrySample = useCallback(
-    (adcVal, relayBool, modeLabel) => {
-      const { adc, voltage, luxEquiv } = adcToTelemetry(adcVal);
-      const nowDate = new Date();
-      setTelemetryHistory((prev) => [
-        ...prev.slice(-49),
-        {
-          id: `TEL-${Date.now()}-${Math.floor(Math.random() * 100)}`,
-          timestamp: nowDate.toISOString(),
-          timeLabel: formatClock(nowDate).slice(0, 5),
-          adc,
-          voltage,
-          luxEquiv,
-          relayState: relayBool ? 'ON' : 'OFF',
-          mode: modeLabel,
-          estimatedWatts: relayBool ? 120 : 0,
-          source: 'SIMULATION',
-        },
-      ]);
-    },
-    []
-  );
+  const recordTelemetrySample = useCallback((adcVal, relayBool, modeLabel) => {
+    const { adc, voltage, luxEquiv } = adcToTelemetry(adcVal);
+    const nowDate = new Date();
+    setTelemetryHistory((prev) => [
+      ...prev.slice(-49),
+      {
+        id: `TEL-${Date.now()}-${Math.floor(Math.random() * 100)}`,
+        timestamp: nowDate.toISOString(),
+        timeLabel: formatClock(nowDate).slice(0, 5),
+        adc,
+        voltage,
+        luxEquiv,
+        relayState: relayBool ? 'ON' : 'OFF',
+        mode: modeLabel,
+        estimatedWatts: relayBool ? 120 : 0,
+        source: 'SIMULATION',
+      },
+    ]);
+  }, []);
 
   // Update prototype ADC and handle 3-second stability delay state machine
   const updateProtoAdc = useCallback(
@@ -217,6 +239,7 @@ export function LuminaProvider({ children }) {
       const clamped = Math.max(0, Math.min(1023, Math.round(nextAdc)));
       setProtoAdc(clamped);
 
+      const currentRelay = protoRelayRef.current;
       const wantsOff = clamped > settings.dayThreshold;
       const wantsOn = clamped < settings.nightThreshold;
       const effectiveDelayMs = Math.max(
@@ -224,7 +247,7 @@ export function LuminaProvider({ children }) {
         Math.round((settings.stabilityDelaySec * 1000) / settings.simSpeed)
       );
 
-      if (wantsOff && protoRelayOn) {
+      if (wantsOff && currentRelay) {
         setPendingTransition((prev) => {
           if (prev && prev.targetRelayOn === false) return prev;
           return {
@@ -236,7 +259,7 @@ export function LuminaProvider({ children }) {
               `ADC ${clamped} > ${settings.dayThreshold} (Daylight) — awaiting ${settings.stabilityDelaySec.toFixed(1)}s stability`,
           };
         });
-      } else if (wantsOn && !protoRelayOn) {
+      } else if (wantsOn && !currentRelay) {
         setPendingTransition((prev) => {
           if (prev && prev.targetRelayOn === true) return prev;
           return {
@@ -249,14 +272,14 @@ export function LuminaProvider({ children }) {
           };
         });
       } else {
-        // Inside hysteresis band (400-750) OR already matches target state -> cancel pending switch
+        // Inside hysteresis band OR already matches target state -> cancel pending switch
         setPendingTransition((prev) => {
           if (prev) {
             appendEvent(
               'Error Log',
               'Warning',
               'Stability Timer Reset (Fluctuation Rejected)',
-              `ADC returned to ${clamped} before ${settings.stabilityDelaySec.toFixed(1)}s hold completed; Relay stayed ${protoRelayOn ? 'ON' : 'OFF'}.`
+              `ADC moved to ${clamped} before ${settings.stabilityDelaySec.toFixed(1)}s hold completed; Relay stayed ${currentRelay ? 'ON' : 'OFF'}.`
             );
           }
           return null;
@@ -265,12 +288,75 @@ export function LuminaProvider({ children }) {
     },
     [
       appendEvent,
-      protoRelayOn,
       settings.dayThreshold,
       settings.nightThreshold,
       settings.simSpeed,
       settings.stabilityDelaySec,
     ]
+  );
+
+  // Instant scenario switching for top-bar Quick Action Toolbar (Night / Dusk / Daylight)
+  const applyInstantScenario = useCallback(
+    (scenarioKey) => {
+      fluctuationTimersRef.current.forEach(clearTimeout);
+      fluctuationTimersRef.current = [];
+      setFluctuationActive(false);
+      setPendingTransition(null);
+
+      const map = {
+        night: {
+          adc: 180,
+          lux: 10,
+          relayOn: true,
+          mode: 'Dusk / Night Active',
+          label: 'Night active: 180 ADC · Relay ON',
+        },
+        dusk: {
+          adc: 340,
+          lux: 35,
+          relayOn: true,
+          mode: 'Dusk / Night Active',
+          label: 'Dusk active: 340 ADC · Relay ON',
+        },
+        daylight: {
+          adc: 860,
+          lux: 620,
+          relayOn: false,
+          mode: 'Daylight Cutoff',
+          label: 'Daylight active: 860 ADC · Relay OFF',
+        },
+      };
+
+      const target = map[scenarioKey];
+      if (!target) return;
+
+      const prevRelay = protoRelayRef.current;
+      setProtoAdc(target.adc);
+      setProtoRelayOn(target.relayOn);
+      setCorridorLux(target.lux);
+      recordTelemetrySample(target.adc, target.relayOn, target.mode);
+
+      if (prevRelay !== target.relayOn) {
+        setRelayHistory((prev) => [
+          {
+            id: `REL-${Date.now()}`,
+            timestamp: new Date().toISOString(),
+            fromState: prevRelay ? 'ON' : 'OFF',
+            toState: target.relayOn ? 'ON' : 'OFF',
+            adcAtSwitch: target.adc,
+            holdDurationSec: 0,
+            triggerReason: `Quick Bar instant switch -> ${target.label}`,
+            source: 'SIMULATION',
+          },
+          ...prev.slice(0, 99),
+        ]);
+      }
+
+      appendEvent('Simulation Activity', 'Success', `Scenario: ${target.label}`, target.mode);
+      appendSerialLog(`[QUICK BAR] ${target.label} (${target.lux} Lux)`);
+      showTransientStatus(target.label, 3000);
+    },
+    [appendEvent, appendSerialLog, recordTelemetrySample, showTransientStatus]
   );
 
   // Ticker for prototype stability countdown AND conceptual PIR hold timers
@@ -287,6 +373,7 @@ export function LuminaProvider({ children }) {
         if (elapsed >= pendingTransition.durationMs) {
           const nextRelay = pendingTransition.targetRelayOn;
           const prevRelay = !nextRelay;
+          const latestAdc = protoAdcRef.current;
           setProtoRelayOn(nextRelay);
           setPendingTransition(null);
 
@@ -296,7 +383,7 @@ export function LuminaProvider({ children }) {
               timestamp: new Date().toISOString(),
               fromState: prevRelay ? 'ON' : 'OFF',
               toState: nextRelay ? 'ON' : 'OFF',
-              adcAtSwitch: protoAdc,
+              adcAtSwitch: latestAdc,
               holdDurationSec: settings.stabilityDelaySec,
               triggerReason: pendingTransition.reason,
               source: 'SIMULATION',
@@ -305,18 +392,18 @@ export function LuminaProvider({ children }) {
           ]);
 
           const modeAfter =
-            protoAdc > settings.dayThreshold
+            latestAdc > settings.dayThreshold
               ? 'Daylight Cutoff'
-              : protoAdc < settings.nightThreshold
+              : latestAdc < settings.nightThreshold
               ? 'Dusk / Night Active'
               : 'Hysteresis Hold';
 
-          recordTelemetrySample(protoAdc, nextRelay, modeAfter);
+          recordTelemetrySample(latestAdc, nextRelay, modeAfter);
           appendEvent(
             'Simulation Activity',
             'Success',
             `Relay Switched ${nextRelay ? 'ON' : 'OFF'}`,
-            `Confirmed after ${settings.stabilityDelaySec.toFixed(1)}s stable ADC (${protoAdc}).`
+            `Confirmed after ${settings.stabilityDelaySec.toFixed(1)}s stable ADC (${latestAdc}).`
           );
         }
       }
@@ -328,43 +415,62 @@ export function LuminaProvider({ children }) {
     appendEvent,
     motionExpires,
     pendingTransition,
-    protoAdc,
     recordTelemetrySample,
     settings.dayThreshold,
     settings.nightThreshold,
     settings.stabilityDelaySec,
   ]);
 
-  // Sudden Light Fluctuation automated sequence on Hardware Sim
+  // Sudden Light Fluctuation automated sequence (Flicker Test)
   const runSuddenFluctuationDemo = useCallback(() => {
     fluctuationTimersRef.current.forEach(clearTimeout);
     fluctuationTimersRef.current = [];
+    setPendingTransition(null);
     setFluctuationActive(true);
 
-    const speed = settings.simSpeed;
-    const isCurrentlyNight = protoRelayOn;
-    const baselineAdc = isCurrentlyNight ? 210 : 880;
-    const spikeAdc = isCurrentlyNight ? 890 : 220;
+    const isCurrentlyNight = protoRelayRef.current;
+    const baselineAdc = isCurrentlyNight ? 210 : 860;
+    const spikeAdc = isCurrentlyNight ? 890 : 210;
+    const midAdc = 520;
 
+    showTransientStatus(
+      `Flicker test: pulsing ${baselineAdc} → ${spikeAdc} ADC...`,
+      0
+    );
     appendEvent(
       'Simulation Activity',
       'Info',
       'Sudden Light Fluctuation Test Started',
-      `Injecting 1.4s transient spike (${baselineAdc} -> ${spikeAdc} -> ${baselineAdc} ADC) to test 3s anti-flicker guard.`
+      `Injecting transient spike (${baselineAdc} -> ${spikeAdc} -> ${baselineAdc} ADC) to test 3.0s anti-flicker guard.`
     );
+    appendSerialLog(`[FLICKER TEST] Pulsing ${baselineAdc} -> ${spikeAdc} ADC (<3s)`);
 
-    updateProtoAdc(baselineAdc, 'Baseline before fluctuation');
+    setProtoAdc(spikeAdc);
+    setPendingTransition({
+      targetRelayOn: !isCurrentlyNight,
+      startedAt: Date.now(),
+      durationMs: 3000,
+      reason: `Transient spike (${spikeAdc} ADC) — testing 3.0s anti-flicker guard`,
+    });
+
     const t1 = setTimeout(() => {
-      updateProtoAdc(spikeAdc, 'Transient light spike injected');
-    }, Math.round(350 / speed));
+      setProtoAdc(midAdc);
+    }, 750);
 
     const t2 = setTimeout(() => {
-      updateProtoAdc(baselineAdc, 'Returned to baseline before 3s elapsed');
+      setProtoAdc(baselineAdc);
+      setPendingTransition(null);
       setFluctuationActive(false);
-    }, Math.round(1750 / speed));
+      const heldLabel = `Spike rejected by 3.0s guard · Relay held ${
+        isCurrentlyNight ? 'ON' : 'OFF'
+      }`;
+      appendEvent('Error Log', 'Warning', 'Flicker Guard Rejected Spike', heldLabel);
+      appendSerialLog(`[FLICKER GUARD] ${heldLabel}`);
+      showTransientStatus(heldLabel, 3800);
+    }, 1600);
 
     fluctuationTimersRef.current = [t1, t2];
-  }, [appendEvent, protoRelayOn, settings.simSpeed, updateProtoAdc]);
+  }, [appendEvent, appendSerialLog, showTransientStatus]);
 
   // Run a test case in the Testing Lab simulator
   const executeSimulatedTest = useCallback(
@@ -629,7 +735,9 @@ export function LuminaProvider({ children }) {
     protoMode,
     pendingTransition,
     fluctuationActive,
+    scenarioStatus,
     updateProtoAdc,
+    applyInstantScenario,
     recordTelemetrySample,
     runSuddenFluctuationDemo,
     // Persistent Logs & Tests

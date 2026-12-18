@@ -29,8 +29,8 @@ export const PROJECT_INFO = {
 };
 
 export const DEFAULT_SETTINGS = {
-  theme: 'clay-light', // 'clay-light' | 'hybrid-navy' | 'obsidian-navy'
-  themeVersion: 2,
+  theme: 'clay-light', // 'clay-light' | 'obsidian-navy'
+  themeVersion: 3,
   simSpeed: 1, // 0.5 | 1 | 2 | 5
   defaultScenario: 'dusk', // 'daylight' | 'dusk' | 'night' | 'transition'
   dayThreshold: 750,

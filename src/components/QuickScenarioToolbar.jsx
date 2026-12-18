@@ -8,8 +8,7 @@ export default function QuickScenarioToolbar({ compact = false }) {
     protoRelayOn,
     fluctuationActive,
     pendingTransition,
-    updateProtoAdc,
-    handleChangeCorridorLux,
+    applyInstantScenario,
     runSuddenFluctuationDemo,
     settings,
   } = useLumina();
@@ -24,26 +23,11 @@ export default function QuickScenarioToolbar({ compact = false }) {
     ? 'daylight'
     : 'band';
 
-  const applyScenario = (key) => {
-    if (key === 'night') {
-      updateProtoAdc(180, 'Quick Bar: Night (180 ADC)');
-      handleChangeCorridorLux(10);
-    } else if (key === 'dusk') {
-      updateProtoAdc(340, 'Quick Bar: Dusk (340 ADC)');
-      handleChangeCorridorLux(35);
-    } else if (key === 'daylight') {
-      updateProtoAdc(860, 'Quick Bar: Daylight (860 ADC)');
-      handleChangeCorridorLux(620);
-    } else if (key === 'flicker') {
-      runSuddenFluctuationDemo();
-    }
-  };
-
   const items = [
-    { key: 'night', label: 'Night', icon: Moon },
-    { key: 'dusk', label: 'Dusk', icon: Sunset },
-    { key: 'daylight', label: 'Daylight', icon: Sun },
-    { key: 'flicker', label: 'Flicker', icon: Zap },
+    { key: 'night', label: 'Night', icon: Moon, onClick: () => applyInstantScenario('night') },
+    { key: 'dusk', label: 'Dusk', icon: Sunset, onClick: () => applyInstantScenario('dusk') },
+    { key: 'daylight', label: 'Daylight', icon: Sun, onClick: () => applyInstantScenario('daylight') },
+    { key: 'flicker', label: 'Flicker', icon: Zap, onClick: () => runSuddenFluctuationDemo() },
   ];
 
   return (
@@ -59,9 +43,9 @@ export default function QuickScenarioToolbar({ compact = false }) {
           <button
             key={item.key}
             type="button"
-            onClick={() => applyScenario(item.key)}
-            title={`Switch simulation to ${item.label} scenario`}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1 text-xs font-semibold whitespace-nowrap shrink-0 transition-all ${
+            onClick={item.onClick}
+            title={`Test ${item.label} lighting scenario`}
+            className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-all ${
               isActive
                 ? 'clay-btn-primary text-white'
                 : 'text-slate-600 dark:text-slate-300 hover:bg-white/80 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-white'
@@ -74,18 +58,18 @@ export default function QuickScenarioToolbar({ compact = false }) {
       })}
 
       {!compact && (
-        <span className="hidden xl:inline-flex items-center gap-1.5 pl-2 pr-2.5 border-l border-slate-300/70 dark:border-slate-700 font-mono text-[11px] font-semibold tabular-nums text-slate-700 dark:text-slate-200">
+        <span className="inline-flex items-center gap-1.5 pl-2 pr-2.5 border-l border-slate-300/70 dark:border-slate-700 font-mono text-[11px] font-semibold tabular-nums text-slate-700 dark:text-slate-200">
           <span>{protoAdc}</span>
           <span
             className={
-              pendingTransition
-                ? 'text-blue-600 dark:text-sky-400'
+              fluctuationActive || pendingTransition
+                ? 'text-amber-600 dark:text-amber-300'
                 : protoRelayOn
                 ? 'text-amber-700 dark:text-amber-300'
                 : 'text-emerald-700 dark:text-emerald-400'
             }
           >
-            {pendingTransition ? 'WAIT' : protoRelayOn ? 'ON' : 'OFF'}
+            {fluctuationActive ? 'GUARD' : pendingTransition ? 'WAIT' : protoRelayOn ? 'ON' : 'OFF'}
           </span>
         </span>
       )}

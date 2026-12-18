@@ -110,17 +110,16 @@ export default function SettingsPage() {
             <label className="block text-xs text-slate-600 dark:text-slate-300 mb-2">
               Application Theme
             </label>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {[
-                { id: 'clay-light', label: 'Clay Daylight', sub: 'Light Clay UI (Default)' },
-                { id: 'hybrid-navy', label: 'Daylight + Navy', sub: 'Light Canvas + Navy Rail' },
-                { id: 'obsidian-navy', label: 'Dark Slate', sub: 'Full Dark Clay' },
+                { id: 'clay-light', label: 'Light Mode', sub: 'Daylight Clay UI (Default)' },
+                { id: 'obsidian-navy', label: 'Dark Mode', sub: 'Dark Slate Clay UI' },
               ].map((opt) => (
                 <button
                   key={opt.id}
                   type="button"
                   onClick={() => setTheme(opt.id)}
-                  className={`rounded-2xl border p-3 text-left transition-colors ${
+                  className={`rounded-2xl border p-3.5 text-left transition-colors ${
                     theme === opt.id
                       ? 'border-blue-500 bg-blue-50 text-blue-900 dark:bg-blue-500/15 dark:text-white'
                       : 'surface-subcard hover:border-blue-400/60'
