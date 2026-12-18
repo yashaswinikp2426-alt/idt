@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { useLumina } from '../context/LuminaContext';
 import BrandLogo from './BrandLogo';
+import PageBackdrop from './PageBackdrop';
 
 export default function LoginScreen({ onLogin, onBackHome }) {
   const { settings, setSettings } = useLumina();
@@ -58,11 +59,13 @@ export default function LoginScreen({ onLogin, onBackHome }) {
 
   return (
     <div
-      className={`min-h-screen w-full flex flex-col items-center justify-center p-4 sm:p-6 ${
+      className={`relative min-h-screen w-full flex flex-col items-center justify-center p-4 sm:p-6 ${
         isDark ? 'bg-[#070E1D] text-slate-100' : 'bg-[#EDF2F8] text-slate-900'
       }`}
     >
-      <div className="w-full max-w-md space-y-4">
+      <PageBackdrop isDark={isDark} variant="login" />
+
+      <div className="relative z-10 w-full max-w-md space-y-4">
         {/* Top Utility Row */}
         <div className="flex items-center justify-between gap-2">
           {onBackHome ? (

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
   AlertTriangle,
@@ -45,6 +45,13 @@ function getSkyGradient(lux) {
   return 'from-[#03050c] via-[#060a17] to-[#080d1b]';
 }
 
+function getLightingBand(lux) {
+  if (lux < 20) return 'night';
+  if (lux <= LUX_THRESHOLD) return 'dusk';
+  if (lux <= 400) return 'twilight';
+  return 'daylight';
+}
+
 export default function LiveCorridorOperations({
   lux,
   onChangeLux,
@@ -61,6 +68,31 @@ export default function LiveCorridorOperations({
   now,
 }) {
   const [selectedPoleId, setSelectedPoleId] = useState('KRP-01');
+  const [modePulseSeq, setModePulseSeq] = useState(0);
+  const [isModePulsing, setIsModePulsing] = useState(false);
+
+  const lightingBand = useMemo(() => getLightingBand(lux), [lux]);
+  const prevBandRef = useRef(lightingBand);
+
+  useEffect(() => {
+    const prevBand = prevBandRef.current;
+    if (prevBand !== lightingBand) {
+      prevBandRef.current = lightingBand;
+      const isNightDuskTransition =
+        (prevBand === 'night' && lightingBand === 'dusk') ||
+        (prevBand === 'dusk' && lightingBand === 'night') ||
+        lightingBand === 'night' ||
+        lightingBand === 'dusk';
+
+      if (isNightDuskTransition) {
+        setModePulseSeq((n) => n + 1);
+        setIsModePulsing(true);
+        const timer = setTimeout(() => setIsModePulsing(false), 1450);
+        return () => clearTimeout(timer);
+      }
+    }
+    return undefined;
+  }, [lightingBand]);
 
   const ldrTelemetry = useMemo(() => computeLdrTelemetry(lux), [lux]);
 
@@ -188,7 +220,7 @@ export default function LiveCorridorOperations({
 
           {/* 6 Street Poles Grid */}
           <div className="relative z-10 grid grid-cols-3 sm:grid-cols-6 gap-y-10 sm:gap-y-0 px-2 sm:px-6 items-end min-h-[270px] sm:min-h-[310px] pb-16">
-            {poleStates.map(({ pole, dutyCycle, pirHigh, remainingHoldSec, hasFault }) => {
+            {poleStates.map(({ pole, dutyCycle, pirHigh, remainingHoldSec, hasFault }, poleIdx) => {
               const isSelected = pole.id === selectedPoleId;
               const isFull = dutyCycle === 100;
               const isDim = dutyCycle === 30;
@@ -242,7 +274,7 @@ export default function LiveCorridorOperations({
                     <div className="relative flex items-center justify-center">
                       <div className="absolute -top-1.5 h-1.5 w-7 rounded-t-full bg-slate-800 border border-slate-600" />
                       <div
-                        className={`h-2.5 w-9 rounded-full transition-all duration-200 border ${
+                        className={`h-2.5 w-9 rounded-full transition-all duration-300 border ${
                           hasFault
                             ? 'bg-rose-950 border-rose-500 shadow-[0_0_14px_rgba(244,63,94,0.8)]'
                             : isFull
@@ -256,17 +288,21 @@ export default function LiveCorridorOperations({
 
                     {!hasFault && dutyCycle > 0 && (
                       <div
+                        key={`cone-${pole.id}-${isModePulsing ? modePulseSeq : 'idle'}`}
+                        style={{ animationDelay: `${poleIdx * 65}ms` }}
                         className={`pointer-events-none absolute top-2.5 w-28 sm:w-36 h-36 sm:h-40 ${
-                          isFull ? 'light-cone-full opacity-95' : 'light-cone-dim opacity-75'
-                        }`}
+                          isFull ? 'light-cone-full opacity-95' : 'light-cone-dim opacity-80'
+                        } ${isModePulsing ? 'animate-cone-mode-pulse' : 'animate-cone-ambient'}`}
                       />
                     )}
 
                     {!hasFault && dutyCycle > 0 && (
                       <div
+                        key={`pool-${pole.id}-${isModePulsing ? modePulseSeq : 'idle'}`}
+                        style={{ animationDelay: `${poleIdx * 65}ms` }}
                         className={`pointer-events-none absolute -bottom-7 w-28 sm:w-36 h-8 rounded-full ${
                           isFull ? 'ground-pool-full' : 'ground-pool-dim'
-                        }`}
+                        } ${isModePulsing ? 'animate-ground-mode-pulse' : ''}`}
                       />
                     )}
 

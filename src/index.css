@@ -280,6 +280,290 @@
   );
 }
 
+@keyframes coneAmbientPulse {
+  0%,
+  100% {
+    opacity: 0.82;
+    transform: scaleY(1) scaleX(1);
+  }
+  50% {
+    opacity: 0.96;
+    transform: scaleY(1.018) scaleX(1.02);
+  }
+}
+
+@keyframes coneModePulse {
+  0% {
+    opacity: 0.58;
+    transform: scaleY(0.95) scaleX(0.94);
+  }
+  42% {
+    opacity: 1;
+    transform: scaleY(1.05) scaleX(1.06);
+  }
+  100% {
+    opacity: 0.86;
+    transform: scaleY(1) scaleX(1);
+  }
+}
+
+@keyframes groundPoolPulse {
+  0% {
+    opacity: 0.55;
+    transform: scale(0.92);
+  }
+  42% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  100% {
+    opacity: 0.85;
+    transform: scale(1);
+  }
+}
+
+.animate-cone-ambient {
+  transform-origin: top center;
+  animation: coneAmbientPulse 4.2s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-cone-mode-pulse {
+  transform-origin: top center;
+  animation: coneModePulse 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.animate-ground-mode-pulse {
+  transform-origin: center;
+  animation: groundPoolPulse 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes bgLampConeBreathe {
+  0%,
+  100% {
+    opacity: 0.62;
+    transform: scaleY(0.96) scaleX(0.95);
+  }
+  50% {
+    opacity: 1;
+    transform: scaleY(1.04) scaleX(1.06);
+  }
+}
+
+@keyframes bgLampHaloPulse {
+  0%,
+  100% {
+    opacity: 0.58;
+    transform: scale(0.88);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.16);
+  }
+}
+
+@keyframes bgLampPoolPulse {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes bgLampRayShimmer {
+  0%,
+  100% {
+    opacity: 0.2;
+    transform: scaleY(0.92);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scaleY(1.06);
+  }
+}
+
+@keyframes bgCloudGlide {
+  0% {
+    opacity: 0;
+    transform: translateX(-140px) translateY(3px);
+  }
+  12% {
+    opacity: 1;
+  }
+  50% {
+    transform: translateX(120px) translateY(-7px);
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(380px) translateY(3px);
+  }
+}
+
+@keyframes bgSunRaysSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes bgCelestialAura {
+  0%,
+  100% {
+    opacity: 0.28;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 0.62;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes bgStarTwinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.75);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.25);
+  }
+}
+
+@keyframes bgMoteRise {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.7);
+  }
+  30% {
+    opacity: 0.95;
+  }
+  75% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-48px) scale(1.25);
+  }
+}
+
+.bg-lamp-cone {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  animation: bgLampConeBreathe 3.8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.bg-lamp-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bgLampHaloPulse 3.8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.bg-lamp-pool {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bgLampPoolPulse 3.8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.bg-lamp-ray {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  animation: bgLampRayShimmer 2.9s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.bg-cloud-drift {
+  animation: bgCloudGlide 24s linear infinite;
+  will-change: transform, opacity;
+}
+
+.bg-cloud-drift-slow {
+  animation: bgCloudGlide 32s linear infinite;
+  will-change: transform, opacity;
+}
+
+.bg-sun-rays {
+  transform-origin: 0px 0px;
+  animation: bgSunRaysSpin 36s linear infinite;
+  will-change: transform;
+}
+
+.bg-celestial-aura {
+  transform-origin: 0px 0px;
+  animation: bgCelestialAura 4.5s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.bg-star-twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bgStarTwinkle 3.2s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.bg-mote-rise {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bgMoteRise 4.2s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.bg-delay-1 {
+  animation-delay: -1.4s;
+}
+
+.bg-delay-2 {
+  animation-delay: -2.9s;
+}
+
+.bg-delay-3 {
+  animation-delay: -4.1s;
+}
+
+.bg-cloud-offset-1 {
+  animation-delay: -6s;
+}
+
+.bg-cloud-offset-2 {
+  animation-delay: -15s;
+}
+
+.bg-cloud-offset-3 {
+  animation-delay: -22s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-cone-ambient,
+  .animate-cone-mode-pulse,
+  .animate-ground-mode-pulse,
+  .bg-lamp-cone,
+  .bg-lamp-halo,
+  .bg-lamp-pool,
+  .bg-lamp-ray,
+  .bg-cloud-drift,
+  .bg-cloud-drift-slow,
+  .bg-sun-rays,
+  .bg-celestial-aura,
+  .bg-star-twinkle,
+  .bg-mote-rise {
+    animation: none !important;
+  }
+}
+
 /* Custom Range Slider */
 input[type='range'].lumina-slider {
   -webkit-appearance: none;
