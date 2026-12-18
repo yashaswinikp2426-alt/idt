@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   Activity,
+  ArrowLeft,
   ArrowRight,
   Cpu,
   Eye,
@@ -14,7 +15,7 @@ import {
 } from 'lucide-react';
 import { ROLES } from '../data/corridorData';
 
-export default function LoginScreen({ onLogin }) {
+export default function LoginScreen({ onLogin, onBackToLanding }) {
   const [selectedRole, setSelectedRole] = useState(ROLES[0]);
   const [operatorId, setOperatorId] = useState(ROLES[0].defaultId);
   const [password, setPassword] = useState('lumina@krp158');
@@ -78,12 +79,24 @@ export default function LoginScreen({ onLogin }) {
 
           {/* Header & Status Pill */}
           <div>
-            <div className="inline-flex items-center gap-2.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1.5 text-[11px] sm:text-xs font-mono tracking-wider text-emerald-300">
+            <div className="flex items-center justify-between gap-2 mb-4">
+              {onBackToLanding && (
+                <button
+                  type="button"
+                  onClick={onBackToLanding}
+                  className="inline-flex items-center gap-1.5 text-xs font-mono text-slate-400 hover:text-amber-300 transition-colors"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  Back to Landing
+                </button>
+              )}
+              <div className="inline-flex items-center gap-2.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1.5 text-[11px] sm:text-xs font-mono tracking-wider text-emerald-300">
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
               </span>
               VTU 1BIDTL158 • K.R. PURAM &amp; VIRGONAGAR SMART CORRIDOR
+              </div>
             </div>
 
             <div className="mt-6 flex items-center gap-3">

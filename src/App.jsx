@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import LandingPage from './components/LandingPage';
 import LoginScreen from './components/LoginScreen';
 import TopNav from './components/TopNav';
 import ExecutiveDashboard from './components/ExecutiveDashboard';
@@ -22,7 +23,8 @@ function formatTimeNow() {
 }
 
 export default function App() {
-  // Stage 1: Login -> Stage 2: Dashboard -> Stage 3: Operations (+ ROI / Fault Dispatch)
+  // Flow: Stage 1: Landing -> Stage 2: Login -> Stage 3: Dashboard -> Stage 4: Operations / ROI / Faults
+  const [showLanding, setShowLanding] = useState(true);
   const [operator, setOperator] = useState(null);
   const [activeTab, setActiveTab] = useState('dashboard');
 
@@ -92,6 +94,7 @@ export default function App() {
     }
     setActiveTraffic(null);
     setOperator(null);
+    setShowLanding(true);
     setActiveTab('dashboard');
   };
 
@@ -226,9 +229,19 @@ export default function App() {
     appendLog(`[RESOLVED] Ticket ${ticketId} marked resolved; pole back online.`);
   };
 
-  // Stage 1 Gate: Operator Login Page
+  // Stage 1 Gate: Public Landing Showcase
+  if (!operator && showLanding) {
+    return <LandingPage onLaunchCommandCenter={() => setShowLanding(false)} />;
+  }
+
+  // Stage 2 Gate: Operator Login Page
   if (!operator) {
-    return <LoginScreen onLogin={handleLogin} />;
+    return (
+      <LoginScreen
+        onLogin={handleLogin}
+        onBackToLanding={() => setShowLanding(true)}
+      />
+    );
   }
 
   return (
